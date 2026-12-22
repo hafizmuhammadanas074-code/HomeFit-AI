@@ -36,6 +36,8 @@ test('Phone visitors learn the workflow and can open a sample and estimate a ser
   await expect(page.getByRole('heading', { name: 'Welcome, Amina' })).toBeVisible()
   await expect(page.getByText('Start with one room', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(page.getByRole('button', { name: 'Cost estimator' })).not.toBeVisible()
+  await page.getByText('More tools', { exact: true }).click()
   await page.getByRole('button', { name: 'Cost estimator' }).click()
   await expect(page.getByRole('heading', { name: 'Plan your renovation budget' })).toBeVisible()
   await page.getByLabel('Trade', { exact: true }).selectOption({ label: 'Painter · PKR 2,300 / day' })

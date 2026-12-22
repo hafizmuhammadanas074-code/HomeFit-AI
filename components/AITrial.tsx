@@ -167,7 +167,7 @@ export function AITrial({ profile = false, signIn }: { profile?: boolean; signIn
                 </div>
               )}
               {profile ? (
-                <a className="link" href="/#ai-trial">
+                <a className="link" href="/photo-studio#ai-trial">
                   Open room tools
                 </a>
               ) : (

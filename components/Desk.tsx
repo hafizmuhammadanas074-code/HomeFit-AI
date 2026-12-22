@@ -55,6 +55,7 @@ const menu = {
   request: ['Request a quote', ClipboardList],
 } as const
 type Tab = keyof typeof menu
+const secondaryTools = new Set<Tab>(['estimate', 'shop', 'shopping', 'notifications', 'support'])
 const navigation: Record<Role, Tab[]> = {
   customer: [
     'dashboard',
@@ -177,6 +178,18 @@ export default function Desk({ initial }: { initial: View }) {
       setError(problem(e))
     }
   }
+  function renderNav(keys: Tab[]) {
+    return keys.map((key) => {
+      const [text, Icon] = menu[key]
+      return (
+        <button className={tab === key ? 'active' : ''} key={key} onClick={() => go(key)}>
+          <Icon size={19} />
+          {text}
+          {key === 'notifications' && total > 0 && <b>{total}</b>}
+        </button>
+      )
+    })
+  }
   return (
     <Context.Provider value={{ v, go, room, run, busy, refresh }}>
       <div className="desk">
@@ -191,17 +204,14 @@ export default function Desk({ initial }: { initial: View }) {
             {v.demo ? 'Demo · ' : ''}
             {role} portal
           </div>
-          <nav>
-            {nav.map((key) => {
-              const [text, Icon] = menu[key]
-              return (
-                <button className={tab === key ? 'active' : ''} key={key} onClick={() => go(key)}>
-                  <Icon size={19} />
-                  {text}
-                  {key === 'notifications' && total > 0 && <b>{total}</b>}
-                </button>
-              )
-            })}
+          <nav aria-label="Workspace navigation">
+            {renderNav(nav.filter((key) => role !== 'customer' || !secondaryTools.has(key)))}
+            {role === 'customer' && (
+              <details className="hf-more-tools" open={secondaryTools.has(tab) || undefined}>
+                <summary>More tools</summary>
+                {renderNav(nav.filter((key) => secondaryTools.has(key)))}
+              </details>
+            )}
           </nav>
           <div className="identity">
             <div className="row">
@@ -285,7 +295,7 @@ export default function Desk({ initial }: { initial: View }) {
                     : tab === 'new'
                       ? 'Step 1 · Describe your room'
                       : tab === 'studio'
-                        ? 'Step 2 · Compare designs'
+                        ? 'Step 2 · Design, analyse, refine'
                         : 'Step 3 · Plan what to buy'}
                 </b>
                 <p>
@@ -297,6 +307,16 @@ export default function Desk({ initial }: { initial: View }) {
                         ? 'Choose a plan that fits your budget, then save items or request a quote.'
                         : 'Review your selected items or request a quote when you’re ready.'}
                 </p>
+                {tab === 'studio' && (
+                  <div className="hf-comparison-links">
+                    <a className="link" href="/photo-studio">
+                      Try the sample Photo Studio
+                    </a>
+                    <a className="link" href="/model-lab">
+                      See how products are ranked
+                    </a>
+                  </div>
+                )}
               </div>
             )}
             {role === 'worker' && (

@@ -267,3 +267,71 @@
   height: auto;
   border-radius: 0.6rem;
 }
+
+.hf-ai-paths {
+  scroll-margin-top: 5rem;
+  margin-top: clamp(2rem, 6vw, 5rem);
+  margin-bottom: clamp(2rem, 6vw, 5rem);
+}
+.hf-ai-paths h2 {
+  margin: 0.5rem 0 1.3rem;
+}
+.hf-ai-path-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.hf-ai-path {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  text-align: left;
+  padding: 1.15rem;
+  border: 1px solid currentColor;
+  border-color: rgba(82, 74, 45, 0.3);
+  color: inherit;
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 0.65rem;
+  cursor: pointer;
+  font: inherit;
+}
+.hf-ai-path:hover {
+  border-color: currentColor;
+}
+.hf-ai-path p,
+.hf-ai-path h3 {
+  margin: 0;
+}
+.hf-ai-path span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 650;
+}
+.hf-more-tools {
+  padding: 0.25rem 0;
+}
+.hf-more-tools summary {
+  padding: 0.6rem 0.7rem;
+  cursor: pointer;
+}
+.hf-more-tools button {
+  width: 100%;
+}
+@media (max-width: 670px) {
+  .hf-ai-path-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hf-studio-engines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  list-style: none;
+  margin: 0.15rem 0;
+  padding: 0;
+  font-size: 0.84rem;
+}

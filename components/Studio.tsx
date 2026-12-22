@@ -212,13 +212,31 @@ export function Studio() {
       <article className="panel stack tight">
         <div className="between">
           <h2>{r.type}</h2>
-          <span className="pill">{v.groq ? 'AI-assisted planner' : 'Room planner'}</span>
+          <span className="pill">{v.groq ? 'Groq-assisted planner' : 'Rules-based planner'}</span>
         </div>
         <b>
           {r.length} × {r.width}
           {r.height ? ' × ' + r.height : ''} {r.unit} · {r.style} · {project.scope}
         </b>
         {(r.brief || r.use) && <p>{r.brief || r.use}</p>}
+        <ul role="list" className="hf-studio-engines" aria-label="What powers this studio">
+          <li>
+            <strong>Plan:</strong>{' '}
+            {v.groq
+              ? 'Groq suggestions with checked estimates'
+              : 'Built-in rules, no language model calls'}
+          </li>
+          <li>
+            <strong>Furniture:</strong>{' '}
+            {v.ml ? 'Trained ranking model with room-fit checks' : 'Room-fit and matching rules'}
+          </li>
+          <li>
+            <strong>Photos:</strong>{' '}
+            {v.vision
+              ? 'Optional ' + (v.visionProvider === 'gemini' ? 'Gemini' : 'Groq') + ' analysis'
+              : 'Try the public Gemini sample'}
+          </li>
+        </ul>
         <div className="row">
           {[...r.needs, r.colours, r.materials].filter(Boolean).map((n, i) => (
             <span className="pill neutral" key={i}>

@@ -8,19 +8,15 @@ import {
   Plus,
   Menu,
   X,
-  Armchair,
-  Paintbrush,
-  Ruler,
-  Handshake,
-  House,
   Sparkles,
+  Camera,
+  BarChart3,
   HardHat,
   UserRound,
   ShieldCheck,
 } from 'lucide-react'
 import { Brand, Modal, RoomArt, Swatches, Field, dataOf, send, problem } from './ui'
 import { pkr } from '@/lib/types'
-import { AITrial } from './AITrial'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -95,28 +91,6 @@ const demoPeople = [
   ['Hira Shah', 'Admin · operations'],
   ['Omar Raza', 'Worker · pending approval'],
 ]
-const steps = [
-  [
-    Ruler,
-    'Describe your space',
-    'Share room dimensions, your budget in PKR and what matters to your household.',
-  ],
-  [
-    Paintbrush,
-    'Compare three plans',
-    'Compare palettes, layouts and itemised costs. Refine a favourite in the design studio.',
-  ],
-  [
-    Armchair,
-    'Choose your pieces',
-    'Check furniture dimensions, compare finishes and build a shopping list.',
-  ],
-  [
-    Handshake,
-    'Coordinate the work',
-    'Request a quote, review labour and material costs, and follow each stage.',
-  ],
-] as const
 const auth = z.object({
   email: z.email('Enter a valid email.'),
   password: z.string().min(8, 'Use at least eight characters.').max(128),
@@ -129,7 +103,8 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
     [mode, setMode] = useState(''),
     [busy, setBusy] = useState(false),
     [msg, setMsg] = useState(''),
-    [start, setStart] = useState(false)
+    [start, setStart] = useState(false),
+    [launchStudio, setLaunchStudio] = useState(false)
   const idea = ideas[slide]
   const selectedProduct = idea.points[spot]
   const {
@@ -141,7 +116,8 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
     if (location.search.includes('sign=demo')) setMode('demo')
     else if (location.search.includes('sign=in')) setMode(hosted ? 'signin' : 'demo')
   }, [hosted])
-  function open(which: string, fresh = false) {
+  function open(which: string, fresh = false, studio = false) {
+    setLaunchStudio(studio)
     setStart(fresh)
     setMode(hosted ? which : 'demo')
     setMsg('')
@@ -160,7 +136,15 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
       location.assign(
         '/desk/' +
           r.role +
-          (mode === 'signup' ? '#profile' : r.role === 'customer' && start ? '#new' : '')
+          (mode === 'signup'
+            ? '#profile'
+            : r.role === 'customer'
+              ? start
+                ? '#new'
+                : launchStudio
+                  ? '#studio'
+                  : ''
+              : '')
       )
     } catch (e) {
       setMsg(problem(e))
@@ -186,11 +170,11 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
           <a className="current" href="#home" onClick={() => setMenu(false)}>
             Home
           </a>
-          <a href="#how" onClick={() => setMenu(false)}>
-            How it works
+          <a href="/photo-studio" onClick={() => setMenu(false)}>
+            Photo Studio
           </a>
-          <a href="#ideas" onClick={() => setMenu(false)}>
-            Explore designs
+          <a href="/model-lab" onClick={() => setMenu(false)}>
+            Model Lab
           </a>
           <button onClick={() => open('demo')}>Try demo</button>
         </nav>
@@ -224,8 +208,8 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
               <em>Make it yours.</em>
             </h1>
             <p>
-              Enter your room size, style and budget. Compare three design options with itemised costs,
-              pick furniture that fits and request renovation quotes when you’re ready.
+              Analyse a sample room with Gemini, see why the model recommends different furniture, or
+              compare three costed designs for your own room.
             </p>
             <div className="heroActions">
               <button className="btn" onClick={() => open('signup', true)}>
@@ -245,7 +229,7 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
                   <span>2</span> Compare plans
                 </li>
                 <li>
-                  <span>3</span> Shop or get quotes
+                  <span>3</span> See why each plan fits
                 </li>
               </ol>
             </div>
@@ -306,52 +290,41 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
             </p>
           </div>
         </div>
-        {hosted && <AITrial signIn={() => open('signin')} />}
-        <section id="ideas" className="bound gallery">
-          <div className="between">
-            <h2>Explore by room</h2>
-            <button className="link" onClick={() => setGallery(slide)}>
-              View collection <ArrowRight size={17} />
+        <section id="ai-trial" className="bound hf-ai-paths" aria-labelledby="ai-paths-title">
+          <div className="kicker">Try these without signing up</div>
+          <h2 id="ai-paths-title">See what HomeFit does</h2>
+          <div className="hf-ai-path-grid">
+            <a href="/photo-studio" className="hf-ai-path">
+              <Camera aria-hidden="true" size={25} />
+              <h3>Photo Studio</h3>
+              <p>Measure colours in the sample, preview a warmer finish and ask Gemini what it sees.</p>
+              <span>
+                Open Photo Studio <ArrowRight size={17} />
+              </span>
+            </a>
+            <button className="hf-ai-path" type="button" onClick={() => open('demo', false, true)}>
+              <Sparkles aria-hidden="true" size={25} />
+              <h3>Design Studio</h3>
+              <p>
+                Open a sample room, generate three costed designs and revise one without losing the
+                original.
+              </p>
+              <span>
+                Try Design Studio <ArrowRight size={17} />
+              </span>
             </button>
+            <a href="/model-lab" className="hf-ai-path">
+              <BarChart3 aria-hidden="true" size={25} />
+              <h3>Model Lab</h3>
+              <p>Change the example household and see how the trained model reranks the furniture.</p>
+              <span>
+                Open Model Lab <ArrowRight size={17} />
+              </span>
+            </a>
           </div>
-          <div className="ideas">
-            {ideas.map((it, i) => (
-              <button key={it.room} onClick={() => setGallery(i)}>
-                <RoomArt room={it.room} />
-                <div className="between">
-                  {it.room}
-                  <ArrowUpRight size={19} />
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-        <section id="how" className="how">
-          <div className="bound">
-            <div className="kicker">
-              <House size={17} /> How it works
-            </div>
-            <h2>From a first idea to a finished room</h2>
-            <div className="steps">
-              {steps.map(([Icon, name, body], i) => (
-                <article key={name}>
-                  <div className="between">
-                    <Icon size={27} />0{i + 1}
-                  </div>
-                  <h3>{name}</h3>
-                  <p>{body}</p>
-                </article>
-              ))}
-            </div>
-            <div className="hf-comparison-links">
-              <button className="btn" onClick={() => open('demo')}>
-                Explore a sample project <ArrowRight size={18} />
-              </button>
-              <a className="link" href="/compare-plans">
-                Compare two example plans <ArrowRight size={18} />
-              </a>
-            </div>
-          </div>
+          <a className="link" href="/compare-plans">
+            Compare two example plans <ArrowRight size={17} />
+          </a>
         </section>
       </main>
       <footer className="bound between">

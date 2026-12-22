@@ -1,0 +1,40 @@
+.picker {
+  margin: 0 0 1.3rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.picker legend {
+  font-weight: 650;
+  margin-bottom: 0.5rem;
+}
+.picker > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.picker label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid #867c64;
+  border-radius: 0.55rem;
+  padding: 0.6rem 0.8rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.picker label:has(input:checked) {
+  background: #e9dfcb;
+  color: #262118;
+  border-color: #6e6047;
+}
+.picker input[type='radio'] {
+  width: 1rem;
+  height: 1rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  accent-color: #4f583b;
+}

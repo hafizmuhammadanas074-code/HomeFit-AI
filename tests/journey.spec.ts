@@ -6,7 +6,10 @@ test('Three roles, saved project, revisions, shopping, quotes, progress and demo
   p.on('pageerror', (e) => errors.push(e.message))
   const button = (name: string) => p.getByRole('button', { name, exact: true })
   const go = async (name: string) => {
-    await p.locator('aside nav').getByText(name, { exact: true }).click()
+    const nav = p.getByRole('navigation', { name: 'Workspace navigation' })
+    const target = nav.getByRole('button', { name, exact: true })
+    if (!(await target.isVisible())) await nav.getByText('More tools', { exact: true }).click()
+    await target.click()
   }
   const snap = async (name: string) => {
     if (process.env.CAPTURE) await p.screenshot({ path: '../' + name + '.png', fullPage: true })
