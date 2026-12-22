@@ -3,7 +3,8 @@ import { checkRequest, Context, display, failure, session, throttle } from '@/li
 import { get, id, Media, now, Problem, requireThat } from '@/lib/types'
 import { assigned, history } from '@/lib/actions'
 import { cleanImage } from '@/lib/photos'
-import { analyse } from '@/lib/ai'
+import { analyse, visionProvider } from '@/lib/ai'
+import { reserveMemberTrial } from '@/lib/guest-quota'
 async function image(c: Context, m: Media) {
   if (!c.client) return Buffer.from(m.path, 'base64')
   const { data, error } = await c.client.storage.from('homefit').download(m.path)
@@ -42,7 +43,14 @@ export async function POST(req: Request) {
       requireThat(m.owner === me.id && m.kind === 'Room')
       const r = get(s.rooms, m.room)
       requireThat(r.owner === me.id)
-      r.analysis = await analyse(await image(c, m), r)
+      requireThat(client && visionProvider(), 'Vision is not configured.', 503)
+      const bytes = await image(c, m)
+      requireThat(
+        await reserveMemberTrial(client, 'recognition'),
+        'Today’s photo analysis limit has been reached.',
+        429
+      )
+      r.analysis = await analyse(bytes, r)
     } else {
       const m: Media = { id: id(), owner: me.id, at: now(), kind: 'Room', path: '' }
       if (type === 'Room') {

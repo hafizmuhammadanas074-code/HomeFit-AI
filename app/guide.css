@@ -232,3 +232,38 @@
   flex-wrap: wrap;
   gap: 0.75rem 1.25rem;
 }
+
+.hf-ai-trial {
+  margin: clamp(2rem, 5vw, 5rem) auto;
+  scroll-margin-top: 5rem;
+}
+.hf-ai-trial button,
+.hf-ai-trial .link {
+  justify-self: start;
+}
+.hf-ai-usage {
+  display: grid;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hf-ai-usage li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.hf-ai-actions {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.hf-ai-trial img {
+  display: block;
+  max-width: min(100%, 28rem);
+  width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+}

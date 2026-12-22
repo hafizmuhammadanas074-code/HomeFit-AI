@@ -94,7 +94,7 @@ export async function propose(
     )
   }
 }
-export async function analyse(photo: Buffer, r: Room) {
+export async function analyse(photo: Buffer, r: Pick<Room, 'type'>) {
   const key = process.env.VISION_API_KEY
   const model = process.env.VISION_MODEL
   const provider = visionProvider()
@@ -137,7 +137,11 @@ export async function analyse(photo: Buffer, r: Room) {
           signal: AbortSignal.timeout(18000),
         }
       )
-      if (!response.ok) throw new Error('Photo analysis unavailable')
+      if (!response.ok) {
+        console.warn('HomeFit Gemini request failed:', response.status)
+        void response.body?.cancel().catch(() => {})
+        throw new Error('Photo analysis unavailable')
+      }
       const payload = await response.json()
       const parts = z
         .array(z.object({ text: z.string().max(3000).optional(), thought: z.boolean().optional() }))

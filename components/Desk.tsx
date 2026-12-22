@@ -33,6 +33,7 @@ import { Shop, Shopping } from './Shop'
 import { Jobs, RequestForm } from './Jobs'
 import { Admin } from './Admin'
 import { RenovationEstimate } from './RenovationEstimate'
+import { AITrial } from './AITrial'
 const menu = {
   dashboard: ['Dashboard', LayoutGrid],
   projects: ['My projects', FolderOpen],
@@ -533,48 +534,51 @@ function Profile() {
     run,
   } = useSpace()
   return (
-    <Form
-      className="panel stack"
-      onSave={(d) =>
-        run({ type: 'profile', data: { ...me, ...d, household: Number(d.household || me.household) } })
-      }
-    >
-      <h3>{me.role} profile</h3>
-      <div className="split">
-        <Field name="name" label="Full name" required def={me.name} />
-        <Field name="city" label="City / service area" required def={me.city} />
-        <Field name="contact" label="Contact details" def={me.contact} />
-        <Field name="language" label="Preferred language" def={me.language} required />
-      </div>
-      {me.role === 'customer' && (
-        <>
-          <Field
-            name="household"
-            label="Household size"
-            type="number"
-            min={1}
-            max={50}
-            def={me.household}
-            required
-          />
-          <Field
-            type="textarea"
-            name="preferences"
-            label="Lifestyle and design preferences"
-            def={me.preferences}
-          />
-        </>
-      )}
-      {me.role === 'worker' && (
-        <>
-          <Field name="skills" label="Service category & skills" def={me.skills} />
-          <Field name="experience" label="Experience" def={me.experience} />
-          <Field name="availability" label="Availability & preferred jobs" def={me.availability} />
-          <Field name="rate" label="Indicative rate or quote preference" def={me.rate} />
-        </>
-      )}
-      <button className="btn">Save profile</button>
-    </Form>
+    <div className="stack">
+      <Form
+        className="panel stack"
+        onSave={(d) =>
+          run({ type: 'profile', data: { ...me, ...d, household: Number(d.household || me.household) } })
+        }
+      >
+        <h3>{me.role} profile</h3>
+        <div className="split">
+          <Field name="name" label="Full name" required def={me.name} />
+          <Field name="city" label="City / service area" required def={me.city} />
+          <Field name="contact" label="Contact details" def={me.contact} />
+          <Field name="language" label="Preferred language" def={me.language} required />
+        </div>
+        {me.role === 'customer' && (
+          <>
+            <Field
+              name="household"
+              label="Household size"
+              type="number"
+              min={1}
+              max={50}
+              def={me.household}
+              required
+            />
+            <Field
+              type="textarea"
+              name="preferences"
+              label="Lifestyle and design preferences"
+              def={me.preferences}
+            />
+          </>
+        )}
+        {me.role === 'worker' && (
+          <>
+            <Field name="skills" label="Service category & skills" def={me.skills} />
+            <Field name="experience" label="Experience" def={me.experience} />
+            <Field name="availability" label="Availability & preferred jobs" def={me.availability} />
+            <Field name="rate" label="Indicative rate or quote preference" def={me.rate} />
+          </>
+        )}
+        <button className="btn">Save profile</button>
+      </Form>
+      {me.role === 'customer' && <AITrial profile />}
+    </div>
   )
 }
 function Notifications({ compact = false }: { compact?: boolean }) {
