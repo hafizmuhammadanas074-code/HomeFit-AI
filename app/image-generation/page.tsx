@@ -16,6 +16,9 @@ export default function Page() {
         <a className="link" href="/photo-studio">
           Photo analysis
         </a>
+        <a className="link" href="/design-chat">
+          Design Chat
+        </a>
       </nav>
       <header className={styles.hero}>
         <span className="kicker">Free room image tools</span>

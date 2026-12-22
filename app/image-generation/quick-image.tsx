@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Sparkles } from 'lucide-react'
 import type { ImageRoom, StudioProduct } from '@/lib/image-studio-plan'
+import { imageLimitMessage } from '@/lib/image-limit-message'
 import { nextFurniture, roomGoals, type RoomGoal } from '@/lib/task-recommendations'
 import style from './quick-image.module.css'
 import { CompareResult } from './compare-result'
@@ -11,6 +12,7 @@ type Status = {
   ready: boolean
   member: boolean
   remaining: number
+  limitReason?: string | null
   rooms: ImageRoom[]
   sample: ImageRoom
   products?: StudioProduct[]
@@ -323,7 +325,7 @@ export function QuickImage() {
               ? 'Image Generation is temporarily unavailable.'
               : state.member
                 ? 'No image tries are left today.'
-                : 'No free visitor image tries are available right now.'}
+                : imageLimitMessage(state.limitReason)}
           </p>
         )}
         {state && !state.member && !state.remaining && state.ready && (

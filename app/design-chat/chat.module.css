@@ -1,0 +1,85 @@
+.page {
+  width: min(680px, calc(100% - 2rem));
+  margin: auto;
+  padding: 1.2rem 0 2rem;
+}
+.page header {
+  margin: 2rem 0 1rem;
+}
+.page h1 {
+  font-size: clamp(2.4rem, 8vw, 4.5rem);
+  line-height: 1;
+  margin: 0.25rem 0 0.55rem;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.page nav {
+  justify-content: space-between;
+}
+.panel,
+.form {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.panel {
+  padding: clamp(0.75rem, 3.5vw, 1.4rem);
+  border: 1px solid #857c5e66;
+  border-radius: 0.8rem;
+  background: #fff7;
+}
+.panel button {
+  max-width: 100%;
+  text-align: start;
+}
+.panel button svg {
+  display: inline;
+  vertical-align: middle;
+  margin-inline-end: 0.2rem;
+}
+.transcript {
+  display: grid;
+  gap: 0.55rem;
+  max-height: min(48vh, 29rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.transcript:empty {
+  display: none;
+}
+.reply,
+.visitor {
+  max-width: min(100%, 34rem);
+  padding: 0.65rem 0.85rem;
+  overflow-wrap: anywhere;
+  border-radius: 0.6rem;
+  background: #eee7d9;
+}
+.visitor {
+  justify-self: end;
+  background: #dbe5dc;
+}
+.reply {
+  justify-self: start;
+}
+.transcript p {
+  margin: 0.2rem 0;
+  white-space: pre-wrap;
+}
+.form label {
+  font-weight: 600;
+}
+.form textarea {
+  width: 100%;
+  resize: vertical;
+}
+.form small {
+  font-size: 0.8rem;
+}
+.form p {
+  margin: 0;
+}

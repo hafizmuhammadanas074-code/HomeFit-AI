@@ -6,14 +6,15 @@ import { z } from 'zod'
 import { Problem } from './types'
 
 const features = ['recognition', 'generation'] as const
-export type GuestFeature = (typeof features)[number]
+export type GuestFeature = (typeof features)[number] | 'chat'
 
 const browserCookie = '__Host-hf_guest_trial'
-const newFailure = () => new Problem('The image trial is temporarily unavailable.', 503)
+const newFailure = () => new Problem('Free tries are temporarily unavailable.', 503)
 const trialResponse = z.object({
   remaining: z.number().int().nonnegative(),
   dailyLimit: z.number().int().positive(),
   reserved: z.boolean(),
+  limitReason: z.enum(['personal', 'network', 'guest_pool', 'site']).nullish(),
 })
 
 export function guestNetwork(req: Pick<Request, 'headers'>) {
@@ -85,7 +86,7 @@ async function trial(
   return checked.data
 }
 
-export async function readGuestTrial(req: Request): Promise<Record<GuestFeature, boolean>> {
+export async function readGuestTrial(req: Request): Promise<Record<(typeof features)[number], boolean>> {
   const { client, subject } = await guestContext(req)
   const [photo, preview] = await Promise.all(
     features.map((feature) => trial(client, feature, false, subject))
@@ -93,14 +94,18 @@ export async function readGuestTrial(req: Request): Promise<Record<GuestFeature,
   return { recognition: photo.remaining > 0, generation: preview.remaining > 0 }
 }
 
-export async function reserveGuestTrial(req: Request, feature: GuestFeature): Promise<boolean> {
+export async function guestAllowance(req: Request, feature: GuestFeature, reserve = false) {
   const { client, subject } = await guestContext(req)
-  return (await trial(client, feature, true, subject)).reserved
+  return trial(client, feature, reserve, subject)
+}
+
+export async function reserveGuestTrial(req: Request, feature: GuestFeature): Promise<boolean> {
+  return (await guestAllowance(req, feature, true)).reserved
 }
 
 export async function readMemberTrial(
   client: Pick<SupabaseClient, 'rpc'>
-): Promise<Record<GuestFeature, { remaining: number; dailyLimit: number }>> {
+): Promise<Record<(typeof features)[number], { remaining: number; dailyLimit: number }>> {
   const [photo, preview] = await Promise.all(features.map((feature) => trial(client, feature, false)))
   return {
     recognition: { remaining: photo.remaining, dailyLimit: photo.dailyLimit },

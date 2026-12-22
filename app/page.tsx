@@ -1,4 +1,4 @@
-import { ArrowRight, Camera, Layers, Sparkles } from 'lucide-react'
+import { ArrowRight, Camera, Layers, MessageCircle, Sparkles } from 'lucide-react'
 import { Brand } from '@/components/ui'
 import Welcome from '@/components/Welcome'
 import { hosted } from '@/lib/server'
@@ -25,6 +25,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           </a>
           <a className="link" href="/image-generation#products">
             Furniture
+          </a>
+          <a className="link" href="/design-chat">
+            Design Chat
           </a>
           <a className="link" href="/workspace">
             Project Workspace
@@ -65,6 +68,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           <Layers aria-hidden="true" />
           <strong>Choose furniture</strong>
           <span>Add the products you want to see in your image.</span>
+        </a>
+        <a href="/design-chat">
+          <MessageCircle aria-hidden="true" />
+          <strong>Ask about your room</strong>
+          <span>Type or speak to get design ideas for your space.</span>
         </a>
       </section>
       <footer className={style.footer}>

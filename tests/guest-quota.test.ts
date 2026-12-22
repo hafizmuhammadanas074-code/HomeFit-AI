@@ -29,6 +29,7 @@ test('database enforces one guest reservation per browser, a shared network cap,
       grant usage on schema auth,storage to authenticated,anon;`)
     await db.exec(readFileSync('supabase/schema.sql', 'utf8'))
     await db.exec(readFileSync('supabase/migrations/20261222033426_homefit_ai_trial.sql', 'utf8'))
+    await db.exec(readFileSync('supabase/migrations/20261222052000_homefit_design_chat.sql', 'utf8'))
     await db.exec(
       "insert into hf_private.app_key values(true,encode(sha256(convert_to('test','UTF8')),'hex'));"
     )
@@ -54,15 +55,14 @@ test('database enforces one guest reservation per browser, a shared network cap,
       network: number | null = null
     ) =>
       (
-        await db.query<{ quota: { reserved: boolean; remaining: number; dailyLimit: number } }>(
-          'select public.hf_ai_trial($1,$2,$3,$4) as quota',
-          [
-            feature,
-            reserve,
-            browser === null ? null : hash(browser),
-            network === null ? null : hash(network),
-          ]
-        )
+        await db.query<{
+          quota: { reserved: boolean; remaining: number; dailyLimit: number; limitReason: string | null }
+        }>('select public.hf_ai_trial($1,$2,$3,$4) as quota', [
+          feature,
+          reserve,
+          browser === null ? null : hash(browser),
+          network === null ? null : hash(network),
+        ])
       ).rows[0].quota
     await as(null, false)
     await assert.rejects(trial('recognition', true, 1, 10), /server only/)
@@ -73,6 +73,7 @@ test('database enforces one guest reservation per browser, a shared network cap,
       remaining: 1,
       dailyLimit: 1,
       reserved: false,
+      limitReason: null,
     })
     const sameBrowser = await Promise.all([
       trial('recognition', true, 1, 10),
@@ -88,6 +89,16 @@ test('database enforces one guest reservation per browser, a shared network cap,
     for (let i = 4; i <= 12; i++)
       assert.equal((await trial('recognition', true, i + 20, i + 40)).reserved, true)
     assert.equal((await trial('recognition', true, 60, 61)).reserved, false)
+
+    for (let i = 0; i < 4; i++) assert.equal((await trial('chat', true, 1, 10)).reserved, true)
+    assert.equal((await trial('chat', true, 1, 11)).limitReason, 'personal')
+    assert.equal((await trial('generation', false, 1, 11)).limitReason, 'personal')
+    for (let i = 0; i < 4; i++) assert.equal((await trial('chat', true, 2, 10)).reserved, true)
+    assert.equal((await trial('chat', true, 3, 10)).limitReason, 'network')
+    assert.equal((await trial('chat', false, 3, 11)).remaining, 4)
+    for (let i = 0; i < 11; i++)
+      assert.equal((await trial('generation', true, i + 100, i + 100)).reserved, true)
+    assert.equal((await trial('generation', false, 200, 200)).limitReason, 'guest_pool')
 
     await as(pending)
     await assert.rejects(trial('recognition', false), /customer required/)

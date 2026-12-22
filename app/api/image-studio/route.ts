@@ -12,14 +12,10 @@ import {
   studioProducts,
   withStudioProducts,
 } from '@/lib/image-studio-plan'
+import { imageLimitMessage } from '@/lib/image-limit-message'
 import { products } from '@/lib/catalog'
 import { cleanImage } from '@/lib/photos'
-import {
-  readGuestTrial,
-  readMemberTrial,
-  reserveGuestTrial,
-  reserveMemberTrial,
-} from '@/lib/guest-quota'
+import { guestAllowance, readMemberTrial, reserveMemberTrial } from '@/lib/guest-quota'
 import { checkRequest, failure, hosted, session } from '@/lib/server'
 import { Problem, requireThat, uuid } from '@/lib/types'
 
@@ -72,14 +68,16 @@ export async function GET(req: Request) {
         { headers }
       )
     const c = await customer()
-    const remaining = c
-      ? (await readMemberTrial(c.client)).generation.remaining
-      : Number((await readGuestTrial(req)).generation)
+    const allowance = c
+      ? (await readMemberTrial(c.client)).generation
+      : await guestAllowance(req, 'generation')
+    const limitReason = 'limitReason' in allowance ? allowance.limitReason : null
     return Response.json(
       {
         ready: true,
         member: !!c,
-        remaining,
+        remaining: allowance.remaining,
+        limitReason,
         rooms: c?.rooms ?? [],
         sample: sampleImageRoom,
         products: c?.products ?? publicProducts,
@@ -118,12 +116,10 @@ export async function POST(req: Request) {
       : []
     const composed = withStudioProducts(room, c?.products ?? publicProducts, ids)
     requireThat(composed, 'A selected product is no longer available. Refresh the catalogue.', 400)
-    if (photo && !c)
-      requireThat(
-        (await readGuestTrial(req)).generation,
-        'No free visitor image tries are available right now.',
-        429
-      )
+    if (photo && !c) {
+      const availability = await guestAllowance(req, 'generation')
+      requireThat(availability.remaining > 0, imageLimitMessage(availability.limitReason), 429)
+    }
 
     const source =
       photo instanceof File
@@ -132,14 +128,16 @@ export async function POST(req: Request) {
           ? await readFile(join(process.cwd(), 'public', 'lounge.webp'))
           : null
     requireThat(!req.signal.aborted, 'Request canceled.', 400)
-    const allowed = c
-      ? await reserveMemberTrial(c.client, 'generation')
-      : await reserveGuestTrial(req, 'generation')
-    requireThat(
-      allowed,
-      c ? 'No image tries are left today.' : 'No guest image tries are available. Sign in for more.',
-      429
-    )
+    if (c) {
+      requireThat(
+        await reserveMemberTrial(c.client, 'generation'),
+        'No image tries are left today.',
+        429
+      )
+    } else {
+      const reservation = await guestAllowance(req, 'generation', true)
+      requireThat(reservation.reserved, imageLimitMessage(reservation.limitReason), 429)
+    }
     const description = productImagePrompt(composed, !!source)
     const result = source
       ? await editWithCloudflare({ ...config, provider: 'cloudflare' }, source, description, req.signal)
