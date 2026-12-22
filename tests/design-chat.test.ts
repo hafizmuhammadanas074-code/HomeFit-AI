@@ -16,6 +16,12 @@ test('chat validates roles, consent and message sizes', () => {
     chatRequest.safeParse({ consent: true, messages: [{ ...user, text: 'x'.repeat(701) }] }).success,
     false
   )
+  assert.equal(chatRequest.safeParse({ consent: true, area: 'images', messages: [user] }).success, true)
+  assert.equal(
+    chatRequest.safeParse({ consent: true, area: '/image-generation?id=private', messages: [user] })
+      .success,
+    false
+  )
   assert.match(imageLimitMessage('guest_pool'), /shared visitor images/)
   assert.match(imageLimitMessage('personal'), /This browser/)
 })

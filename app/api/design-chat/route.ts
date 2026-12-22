@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     checkRequest(req, limit)
     const input = chatRequest.parse(await boundedJson(req, limit))
     const provider = config()
-    requireThat(provider, 'Design Chat is temporarily unavailable.', 503)
+    requireThat(provider, 'Chat is temporarily unavailable.', 503)
     requireThat(!req.signal.aborted, 'Request was cancelled.', 400)
     const { remaining, reserved } = await guestAllowance(req, 'chat', true)
     if (!reserved)
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
         },
         { headers, status: 429 }
       )
-    const text = await getChatReply(provider, input.messages, req.signal)
+    const text = await getChatReply(provider, input.messages, req.signal, fetch, input.area)
     return Response.json({ text, remaining }, { headers })
   } catch (e) {
     return safeError(e)

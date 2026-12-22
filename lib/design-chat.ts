@@ -1,9 +1,11 @@
 import { z } from 'zod'
 import { boundedBytes } from './request-body'
 import { Problem } from './types'
+import { helpAreas, helpAreaNames, type HelpArea } from './help-pages'
 
 export const chatRequest = z.strictObject({
   consent: z.literal(true),
+  area: z.enum(helpAreas).optional(),
   messages: z
     .array(
       z.strictObject({
@@ -24,20 +26,24 @@ export const chatRequest = z.strictObject({
 export type ChatMessage = z.infer<typeof chatRequest>['messages'][number]
 
 const instruction = [
-  'You are HomeFit’s practical interior design assistant. Help with room layouts, furniture, storage, colours, finishes and lighting.',
+  'You are HomeFit Help. Answer general questions as well as questions about the website, room layouts, furniture, storage, colours, finishes and lighting. Prioritise the user’s actual question over the current page.',
   'Reply in the language and writing system of the latest user message. If it is in English, reply in English even if earlier turns use another language. Do not translate unless asked.',
   'Give up to three specific suggestions in plain text without markdown. Stay below 900 characters.',
-  'Use only facts supplied in the conversation. Never claim to have seen photos, measured a room, checked stock or made changes to the website.',
+  'For the visitor’s room or project, use only details they share. Never claim to have seen photos, measured a room, checked stock or made changes to the website.',
   'If one missing detail matters, ask one short follow-up question. Use the stated budget without inventing current prices.',
   'Do not advise on structural, gas or electrical work or treat a suggestion as a safety guarantee. Do not ask for an address or contact details.',
-  'Do not claim to generate or edit an image; direct the visitor to the separate Image Generation page if they ask.',
+  'Do not claim to see the visitor’s account, photos, session or saved projects. You cannot execute actions or check live inventory or prices.',
+  'HomeFit has Image Generation (/image-generation, use a room photo to edit or leave it blank to generate, choose furniture), Photo Studio (/photo-studio, colour and brightness analysis stays on the visitor’s device; bundled sample observations are optional), Project Workspace (/workspace, free account to save), Compare Plans (/compare-plans) and Renovation Estimator (/renovation).',
+  'If asked about quotas, point to the image page’s live counter. For medical, legal, financial or safety questions, give general information only and state important uncertainty.',
+  'Never ask for passwords, API keys, payment details or private files. Do not give instructions for harming people or wrongdoing.',
 ].join(' ')
 
 export async function getChatReply(
   config: { key: string; model: string },
   messages: ChatMessage[],
   signal?: AbortSignal,
-  transport = fetch
+  transport = fetch,
+  area?: HelpArea
 ) {
   try {
     const timeout = AbortSignal.timeout(20_000)
@@ -52,7 +58,11 @@ export async function getChatReply(
         cache: 'no-store',
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: instruction }] },
+          systemInstruction: {
+            parts: [
+              { text: instruction + (area ? '\nCurrent page: ' + helpAreaNames[area] + '.' : '') },
+            ],
+          },
           contents: messages.map(({ role, text }) => ({ role, parts: [{ text }] })),
           generationConfig: { maxOutputTokens: 1200 },
         }),
@@ -83,9 +93,6 @@ export async function getChatReply(
     return text.length > 1100 ? text.slice(0, 1099).replace(/[\uD800-\uDBFF]$/, '') + '…' : text
   } catch (e) {
     if (e instanceof Problem && e.status === 429) throw e
-    throw new Problem(
-      'Design Chat could not reply. Your draft is still here; try again in a moment.',
-      502
-    )
+    throw new Problem('Chat could not reply. Your draft is still here; try again in a moment.', 502)
   }
 }

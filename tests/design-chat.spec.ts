@@ -46,7 +46,7 @@ test('a visitor starts a design chat by voice, checks the transcript and hears t
   })
   await page.goto('/design-chat')
   await page.getByRole('button', { name: 'Use microphone' }).click()
-  const input = page.getByLabel('What would you like to change?')
+  const input = page.getByLabel('How can I help?')
   await expect(input).toHaveValue('I need storage in my small bedroom.')
   expect(calls).toHaveLength(0)
   await page.getByLabel('Read replies aloud').check()
@@ -76,14 +76,63 @@ test('chat explains an exhausted quota, keeps the draft and provides a typing fa
     used = true
     return route.fulfill({ status: 429, json: { error: 'Day limit reached.', remaining: 0 } })
   })
-  await page.goto('/design-chat')
+  await page.goto('/photo-studio')
+  await page.getByRole('button', { name: 'Open HomeFit help chat' }).click()
   await expect(page.getByText(/type here or use your keyboard’s dictation/i)).toBeVisible()
-  const input = page.getByLabel('What would you like to change?')
+  const input = page.getByLabel('How can I help?')
   await input.fill('Brighten a study.')
   await page.getByRole('button', { name: 'Send' }).click()
-  await expect(
-    page.getByRole('region', { name: 'Room design conversation' }).getByRole('alert')
-  ).toHaveText('Day limit reached.')
+  await expect(page.getByRole('region', { name: 'Help conversation' }).getByRole('alert')).toHaveText(
+    'Day limit reached.'
+  )
   await expect(input).toHaveValue('Brighten a study.')
   await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled()
+})
+
+test('one help bubble appears on every common page and keeps the draft when closed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  let statusCalls = 0
+  let last: { area?: string; messages?: { text: string }[] } | undefined
+  await page.route('**/api/design-chat', async (route) => {
+    if (route.request().method() === 'GET') {
+      statusCalls++
+      return route.fulfill({ json: { ready: true, remaining: 4 } })
+    }
+    last = route.request().postDataJSON()
+    return route.fulfill({ json: { text: 'Eight times seven is 56.', remaining: 3 } })
+  })
+  for (const path of [
+    '/',
+    '/photo-studio',
+    '/compare-plans',
+    '/workspace',
+    '/renovation',
+    '/image-generation?example=private',
+  ]) {
+    await page.goto(path)
+    await expect(page.getByRole('button', { name: 'Open HomeFit help chat' })).toBeVisible()
+    await expect(page.getByRole('navigation').getByText('Design Chat', { exact: true })).toHaveCount(0)
+  }
+  expect(statusCalls).toBe(0)
+  const bubble = page.getByRole('button', { name: 'Open HomeFit help chat' })
+  await bubble.click()
+  const help = page.getByRole('dialog', { name: 'HomeFit Help' })
+  await expect(help).toBeVisible()
+  await expect(help.getByRole('button', { name: 'How do I generate a room image?' })).toBeVisible()
+  const input = help.getByLabel('How can I help?')
+  await input.fill('What is eight times seven?')
+  await page.keyboard.press('Escape')
+  await expect(help).toBeHidden()
+  await expect(bubble).toBeFocused()
+  await bubble.click()
+  await expect(input).toHaveValue('What is eight times seven?')
+  await help.getByRole('button', { name: 'Send' }).click()
+  await expect(help.getByRole('log')).toContainText('56')
+  expect(last).toMatchObject({ area: 'images', messages: [{ text: 'What is eight times seven?' }] })
+  expect(JSON.stringify(last)).not.toContain('private')
+  await help.getByRole('button', { name: 'Close help chat' }).click()
+  await expect(page).toHaveURL(/image-generation\?example=private$/)
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
 })

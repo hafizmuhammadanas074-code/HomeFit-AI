@@ -1,24 +1,93 @@
-.page {
-  width: min(680px, calc(100% - 2rem));
-  margin: auto;
-  padding: 1.2rem 0 2rem;
+.bubble {
+  --space: clamp(0.75rem, 3vw, 1.5rem);
+  position: fixed;
+  z-index: 24;
+  inset-inline-end: max(var(--space), env(safe-area-inset-right));
+  bottom: max(var(--space), env(safe-area-inset-bottom));
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #fff7;
+  border-radius: 50%;
+  background: #284a3a;
+  color: #fff;
+  box-shadow: 0 0.25rem 1rem #20352d55;
 }
-.page header {
-  margin: 2rem 0 1rem;
+.bubble:hover {
+  background: #193a2c;
 }
-.page h1 {
-  font-size: clamp(2.4rem, 8vw, 4.5rem);
-  line-height: 1;
-  margin: 0.25rem 0 0.55rem;
+.bubble:focus-visible,
+.helpClose:focus-visible {
+  outline: 3px solid #b17d40;
+  outline-offset: 2px;
+}
+.helpDialog {
+  --space: clamp(0.5rem, 3vw, 1.5rem);
+  inset: auto max(var(--space), env(safe-area-inset-right))
+    max(var(--space), env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #284a3a66;
+  width: min(25rem, calc(100vw - 2 * var(--space)));
+  max-height: min(42rem, calc(100dvh - 2 * var(--space)));
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #fffdf7;
+}
+.helpDialog::backdrop {
+  background: #17221b33;
+  backdrop-filter: none;
+}
+.helpShell {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  min-width: 0;
+}
+.helpHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: #284a3a;
+  color: #fff;
+  flex-shrink: 0;
+}
+.helpHeader h2,
+.helpHeader p {
+  margin: 0;
+  color: inherit;
+}
+.helpHeader h2 {
+  font-size: 1.1rem;
+  font-family: inherit;
+  font-weight: 700;
+}
+.helpHeader p {
+  font-size: 0.82rem;
+}
+.helpClose {
+  margin-inline-start: auto;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #fff1;
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.loading {
+  padding: 0.9rem;
+  margin: 0;
 }
 .links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
-}
-.page nav {
-  justify-content: space-between;
 }
 .panel,
 .form {
@@ -27,10 +96,11 @@
   min-width: 0;
 }
 .panel {
-  padding: clamp(0.75rem, 3.5vw, 1.4rem);
-  border: 1px solid #857c5e66;
-  border-radius: 0.8rem;
-  background: #fff7;
+  padding: 0.85rem;
+  min-height: 0;
+  overflow: auto;
+  align-content: start;
+  overscroll-behavior: contain;
 }
 .panel button {
   max-width: 100%;
@@ -44,7 +114,7 @@
 .transcript {
   display: grid;
   gap: 0.55rem;
-  max-height: min(48vh, 29rem);
+  max-height: min(30dvh, 19rem);
   overflow: auto;
   overscroll-behavior: contain;
 }
