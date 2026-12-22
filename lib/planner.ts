@@ -31,6 +31,14 @@ const intersect = (a: string, b: string) =>
     .split(/[^a-z]+/)
     .some((k) => k.length > 2 && b.toLowerCase().includes(k))
 const metres = (r: Room, n: number) => n * (r.unit === 'ft' ? 0.3048 : 1)
+const planText = (text: string) =>
+  text.length > 1300
+    ? text
+        .slice(0, 1299)
+        .replace(/[\uD800-\uDBFF]$/, '')
+        .trimEnd() + '…'
+    : text
+
 const materials = ['Tiles', 'Flooring', 'Paint', 'Wallpaper', 'Ceiling', 'Hardware', 'Door']
 const core: Record<Room['type'], string[]> = {
   'Living room': ['Sofa', 'Table', 'Rug', 'Curtains', 'TV unit', 'Decor', 'Fan'],
@@ -218,7 +226,12 @@ export function rank(s: State, r: Room, b: Brief, ml = modelEnabled()): Match[] 
           ]
             .filter(Boolean)
             .join(' · ')
-      return { id: p.id, eligible: !why.length, score: why.length ? -1 : score, reason }
+      return {
+        id: p.id,
+        eligible: !why.length,
+        score: why.length ? -1 : score,
+        reason: planText(reason),
+      }
     })
     .sort((a, b) => b.score - a.score)
 }
@@ -259,9 +272,10 @@ function work(
       days,
       labour: days * (s.services.find((x) => x.name === service)?.rate ?? 0),
       after: list.at(-1)?.title ?? '',
-      materials:
+      materials: planText(
         related.map((x) => x.qty + ' × ' + x.name + ' (' + pkr(x.qty * x.price) + ')').join(', ') ||
-        'Confirm supplies at inspection',
+          'Confirm supplies at inspection'
+      ),
     })
   }
   const has = (...cats: string[]) => items.some((i) => cats.includes(i.category))
@@ -565,7 +579,7 @@ export function design(
       items: chosen,
       cost,
       tasks,
-      reasons,
+      reasons: reasons.map(planText),
       tradeoffs: [
         g?.tradeoff ||
           [
@@ -585,7 +599,7 @@ export function design(
         ...(!r.colours ? ['Unspecified colours use a suggested palette.'] : []),
         'Illustrative PKR rates, delivery and 10% contingency. Confirm all work and prices before ordering.',
       ],
-      change: changeSummary.slice(0, 1300),
+      change: planText(changeSummary),
     })
   })
 }

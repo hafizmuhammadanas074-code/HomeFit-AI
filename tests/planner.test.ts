@@ -179,3 +179,30 @@ test('Missing key, invalid JSON, invalid product IDs and rate limiting have expl
     else delete process.env.GROQ_API_KEY
   }
 })
+
+test('Generate new options accepts a room with long valid notes and preserves its original text', async () => {
+  const s = seed()
+  const r = s.rooms[0]
+  r.use = 'A family gathering space for quiet reading. '.repeat(31).slice(0, 1300)
+  r.needs = Array.from(
+    { length: 12 },
+    (_, i) =>
+      i +
+      1 +
+      ' ' +
+      'Quiet reading and space for weekend family gatherings beside the windows and near storage. '
+        .repeat(2)
+        .slice(0, 95)
+  )
+  assert.equal(roomInput.safeParse(r).success, true)
+  const before = s.proposals.length
+  const key = await act(s, s.profiles[0], { type: 'generate', room: r.id }, true)
+  assert.equal(key, r.selected)
+  assert.equal(s.proposals.length, before + 3)
+  for (const p of s.proposals.slice(before)) {
+    assert.ok(p.reasons[0].endsWith('…'))
+    assert.ok(p.reasons.every((reason) => reason.length <= 1300))
+    assert.ok(p.items.every((item) => item.reason.length <= 1300))
+  }
+  assert.equal(r.use.length, 1300)
+})
