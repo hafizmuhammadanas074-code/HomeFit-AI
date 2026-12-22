@@ -300,6 +300,7 @@ export type View = {
   groq: boolean
   vision: boolean
   redesign?: boolean
+  redesignProvider?: 'Cloudflare' | 'OpenAI'
   visionProvider?: 'groq' | 'gemini' | null
 }
 export const pkr = (amount: number) => 'PKR ' + Math.round(amount).toLocaleString('en-US')

@@ -301,10 +301,11 @@ export function Studio() {
                 : 'You can choose a photo to add observations about the room.')}
           </p>
         </details>
-        {v.redesign && (
+        {v.redesignProvider && (
           <RoomRedesign
             actor={v.me.id}
             room={r.id}
+            provider={v.redesignProvider}
             photos={photos.filter((m) => m.kind === 'Room' && m.owner === v.me.id)}
           />
         )}

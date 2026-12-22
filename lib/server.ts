@@ -184,10 +184,16 @@ export async function session() {
   return { s, me, demo: false, commit, client, identity: me.id }
 }
 export type Context = Awaited<ReturnType<typeof session>>
-export const display = (c: Context) => ({
-  ...view(c.s, c.me, c.demo),
-  redesign: !c.demo && c.me.role === 'customer' && !!roomPreviewSettings(),
-})
+export const display = (c: Context) => {
+  const settings = !c.demo && c.me.role === 'customer' ? roomPreviewSettings() : null
+  return {
+    ...view(c.s, c.me, c.demo),
+    redesign: !!settings,
+    redesignProvider: settings
+      ? (('provider' in settings ? 'Cloudflare' : 'OpenAI') as 'Cloudflare' | 'OpenAI')
+      : undefined,
+  }
+}
 const hits = new Map<string, number[]>()
 export function throttle(key: string, max = 12) {
   const t = Date.now()

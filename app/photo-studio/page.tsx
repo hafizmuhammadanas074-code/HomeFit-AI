@@ -11,6 +11,9 @@ export default function Page() {
     <main className={styles.page}>
       <nav className={styles.nav} aria-label="Photo Studio navigation">
         <Brand />
+        <a className="link" href="/image-generation">
+          Image Generation
+        </a>
         <a className="link" href="/model-lab">
           Open Model Lab
         </a>

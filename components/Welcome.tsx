@@ -114,7 +114,10 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
   } = useForm({ resolver: zodResolver(auth) })
   useEffect(() => {
     if (location.search.includes('sign=demo')) setMode('demo')
-    else if (location.search.includes('sign=in')) setMode(hosted ? 'signin' : 'demo')
+    else if (location.search.includes('sign=in')) {
+      setMode(hosted ? 'signin' : 'demo')
+      if (new URLSearchParams(location.search).get('target') === 'studio') setLaunchStudio(true)
+    }
   }, [hosted])
   function open(which: string, fresh = false, studio = false) {
     setLaunchStudio(studio)
@@ -322,9 +325,14 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
               </span>
             </a>
           </div>
-          <a className="link" href="/compare-plans">
-            Compare two example plans <ArrowRight size={17} />
-          </a>
+          <div className="hf-comparison-links">
+            <a className="link" href="/compare-plans">
+              Compare two example plans <ArrowRight size={17} />
+            </a>
+            <a className="link" href="/image-generation">
+              Image Generation <ArrowRight size={17} />
+            </a>
+          </div>
         </section>
       </main>
       <footer className="bound between">

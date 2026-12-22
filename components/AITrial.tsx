@@ -13,7 +13,16 @@ type Status = {
 const features = ['recognition', 'generation'] as const
 const names = { recognition: 'Photo analysis', generation: 'Image generation' }
 
-export function AITrial({ profile = false, signIn }: { profile?: boolean; signIn?: () => void }) {
+export function AITrial({
+  profile = false,
+  signIn,
+  feature,
+}: {
+  profile?: boolean
+  signIn?: () => void
+  feature?: Feature
+}) {
+  const visible = feature ? [feature] : features
   const [open, setOpen] = useState(profile)
   const [status, setStatus] = useState<Status>()
   const [busy, setBusy] = useState<Feature>()
@@ -94,10 +103,20 @@ export function AITrial({ profile = false, signIn }: { profile?: boolean; signIn
       <div className="kicker">
         <Sparkles size={16} /> {profile ? 'AI usage' : 'No account needed'}
       </div>
-      <h3>{profile ? 'Your AI allowances' : 'Try HomeFit’s room tools'}</h3>
+      <h3>
+        {profile
+          ? 'Your AI allowances'
+          : feature === 'generation'
+            ? 'Free generation trial'
+            : 'Try HomeFit’s room tools'}
+      </h3>
       {!open ? (
         <>
-          <p>See what photo analysis notices in a sample room. Sign in for more tries.</p>
+          <p>
+            {feature === 'generation'
+              ? 'Generate a new sample image. Sign in for more tries.'
+              : 'See what photo analysis notices in a sample room. Sign in for more tries.'}
+          </p>
           <button type="button" className="btn small" onClick={() => setOpen(true)}>
             Open free trial
           </button>
@@ -108,7 +127,7 @@ export function AITrial({ profile = false, signIn }: { profile?: boolean; signIn
           {status && (
             <>
               <ul className="hf-ai-usage">
-                {features.map((feature) => (
+                {visible.map((feature) => (
                   <li key={feature}>
                     <span>{names[feature]}</span>
                     <strong>{summary(feature)}</strong>
@@ -125,7 +144,7 @@ export function AITrial({ profile = false, signIn }: { profile?: boolean; signIn
               )}
               {!profile && (
                 <div className="hf-ai-actions">
-                  {status.enabled.recognition && (
+                  {visible.includes('recognition') && status.enabled.recognition && (
                     <div className="stack">
                       <img
                         src="/lounge.webp"
@@ -148,7 +167,7 @@ export function AITrial({ profile = false, signIn }: { profile?: boolean; signIn
                       </button>
                     </div>
                   )}
-                  {status.enabled.generation && (
+                  {visible.includes('generation') && status.enabled.generation && (
                     <div className="stack">
                       <p>
                         Generate a new living-room concept from a predefined description. No personal
@@ -167,9 +186,14 @@ export function AITrial({ profile = false, signIn }: { profile?: boolean; signIn
                 </div>
               )}
               {profile ? (
-                <a className="link" href="/photo-studio#ai-trial">
-                  Open room tools
-                </a>
+                <div className="hf-comparison-links">
+                  <a className="link" href="/photo-studio#ai-trial">
+                    Open photo analysis
+                  </a>
+                  <a className="link" href="/image-generation">
+                    Open image generation
+                  </a>
+                </div>
               ) : (
                 !status.signedIn &&
                 signIn && (

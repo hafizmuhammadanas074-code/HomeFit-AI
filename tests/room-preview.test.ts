@@ -24,12 +24,12 @@ test('Image previews default off, require explicit consent and only accept the c
     }),
     null
   )
-  assert.equal(
+  assert.deepEqual(
     roomPreviewSettings({
       HOMEFIT_IMAGE_PREVIEWS: '1',
       OPENAI_IMAGE_API_KEY: 'local-test-secret',
-    })?.model,
-    'gpt-image-2.6-flare'
+    }),
+    { key: 'local-test-secret', model: 'gpt-image-2.6-flare' }
   )
   const state = seed(),
     me = state.profiles[0],
@@ -210,4 +210,53 @@ grant usage on schema auth,storage to authenticated,anon;`)
   } finally {
     await db.close()
   }
+})
+
+test('Workers Free editing sends one bounded, metadata-free photo with the user’s direction', async () => {
+  const env = { CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32), CLOUDFLARE_WORKERS_AI_TOKEN: 'fixture' }
+  assert.equal(roomPreviewSettings(env), null)
+  const settings = roomPreviewSettings({ ...env, HOMEFIT_FREE_IMAGE_TRIAL: '1' })
+  assert.ok(settings && 'provider' in settings && settings.provider === 'cloudflare')
+  const source = readFileSync('public/lounge.webp')
+  const output = await sharp(source).resize(200, 150).jpeg().toBuffer()
+  let calls = 0
+  const result = await editRoomPhoto(
+    settings,
+    new Blob([source]),
+    'Lighten the furniture',
+    undefined,
+    async (url, request) => {
+      calls++
+      assert.equal(
+        String(url),
+        'https://api.cloudflare.com/client/v4/accounts/' +
+          env.CLOUDFLARE_ACCOUNT_ID +
+          '/ai/run/@cf/black-forest-labs/flux-2-klein-4b'
+      )
+      assert.equal(new Headers(request?.headers).get('authorization'), 'Bearer fixture')
+      assert.equal(request?.redirect, 'error')
+      assert.equal(request?.cache, 'no-store')
+      const form = request?.body
+      assert.ok(form instanceof FormData)
+      assert.deepEqual([...form.keys()].sort(), ['height', 'input_image_0', 'prompt', 'width'])
+      const photo = form.get('input_image_0')
+      assert.ok(photo instanceof File)
+      const metadata = await sharp(Buffer.from(await photo.arrayBuffer())).metadata()
+      assert.equal(metadata.format, 'png')
+      assert.ok(metadata.width < 512 && metadata.height < 512)
+      assert.equal(metadata.exif, undefined)
+      assert.match(String(form.get('prompt')), /Lighten the furniture/)
+      return Response.json({ success: true, result: { image: output.toString('base64') } })
+    }
+  )
+  assert.equal(calls, 1)
+  const out = await sharp(result).metadata()
+  assert.equal(out.format, 'webp')
+  assert.equal(out.width, 200)
+  await assert.rejects(
+    editRoomPhoto(settings, new Blob([source]), '', undefined, async () =>
+      Response.json({ secret: 'not visible' }, { status: 429 })
+    ),
+    (e) => e instanceof Problem && e.status === 502 && !e.message.includes('not visible')
+  )
 })

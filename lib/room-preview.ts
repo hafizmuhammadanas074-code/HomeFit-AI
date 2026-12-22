@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { boundedBytes } from './request-body'
 import { cleanImage } from './photos'
+import { editWithCloudflare, type CloudflareEditSettings } from './cloudflare-room-image'
+import { sampleGenerationSettings } from './sample-generation'
 import { Problem, requireThat, uuid } from './types'
 import type { Person, State } from './types'
 
@@ -15,11 +17,14 @@ export const roomPreviewRequest = z
   .strict()
 
 type PreviewRequest = z.infer<typeof roomPreviewRequest>
-type ImageSettings = { key: string; model: 'gpt-image-2.6-flare' | 'gpt-image-2' }
+type ImageSettings =
+  CloudflareEditSettings | { key: string; model: 'gpt-image-2.6-flare' | 'gpt-image-2' }
 
 type PreviewEnvironment = Record<string, string | undefined>
 
 export function roomPreviewSettings(env: PreviewEnvironment = process.env): ImageSettings | null {
+  const cloudflare = sampleGenerationSettings(env)
+  if (cloudflare) return { ...cloudflare, provider: 'cloudflare' }
   const key = env.OPENAI_IMAGE_API_KEY?.trim()
   const model = env.OPENAI_IMAGE_MODEL?.trim() || 'gpt-image-2.6-flare'
   if (
@@ -62,20 +67,17 @@ export async function editRoomPhoto(
 ) {
   // Revalidate and normalize the stored pixels. Strip metadata before sending to the provider.
   const sourceImage = await cleanImage(new File([source], 'room.webp', { type: 'image/webp' }))
+  const prompt = [
+    'Create an illustrative interior-design preview of the actual room in this photo.',
+    'Keep the camera angle, walls, ceiling, windows, doors and room geometry. Change only furnishings, finishes and decor.',
+    'Do not include people, faces, text or identifying details. This is visual inspiration, not construction guidance.',
+    direction ? 'Styling preference: ' + JSON.stringify(direction) : 'Use a practical, cohesive style.',
+  ].join(' ')
+  if ('provider' in settings) return editWithCloudflare(settings, sourceImage, prompt, signal, transport)
   const form = new FormData()
   form.append('model', settings.model)
   form.append('image', new File([new Uint8Array(sourceImage)], 'room.webp', { type: 'image/webp' }))
-  form.append(
-    'prompt',
-    [
-      'Create an illustrative interior-design preview of the actual room in this photo.',
-      'Keep the camera angle, walls, ceiling, windows, doors and room geometry. Change only furnishings, finishes and decor.',
-      'Do not include people, faces, text or identifying details. This is visual inspiration, not construction guidance.',
-      direction
-        ? 'Styling preference: ' + JSON.stringify(direction)
-        : 'Use a practical, cohesive style.',
-    ].join(' ')
-  )
+  form.append('prompt', prompt)
   form.append('size', '1024x1024')
   form.append('quality', 'low')
   form.append('output_format', 'webp')

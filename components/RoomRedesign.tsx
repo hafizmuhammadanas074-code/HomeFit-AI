@@ -3,7 +3,17 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Camera, Sparkles } from 'lucide-react'
 import type { Media } from '@/lib/types'
 
-export function RoomRedesign({ actor, room, photos }: { actor: string; room: string; photos: Media[] }) {
+export function RoomRedesign({
+  actor,
+  room,
+  photos,
+  provider,
+}: {
+  actor: string
+  room: string
+  photos: Media[]
+  provider: 'Cloudflare' | 'OpenAI'
+}) {
   const [selected, setSelected] = useState('')
   const [direction, setDirection] = useState('')
   const [consent, setConsent] = useState(false)
@@ -64,7 +74,7 @@ export function RoomRedesign({ actor, room, photos }: { actor: string; room: str
     <details>
       <summary>
         <span className="row">
-          <Sparkles size={17} /> Preview a room redesign
+          <Sparkles size={17} /> Image Generation · Edit a room photo
         </span>
       </summary>
       <p>
@@ -93,6 +103,24 @@ export function RoomRedesign({ actor, room, photos }: { actor: string; room: str
               ))}
             </select>
           </label>
+          <div className="row" aria-label="Suggested edits">
+            {['Make the palette warmer', 'Try a minimalist style', 'Swap in lighter furniture'].map(
+              (idea) => (
+                <button
+                  key={idea}
+                  type="button"
+                  disabled={busy}
+                  className="choice"
+                  onClick={() => {
+                    setDirection(idea)
+                    setConsent(false)
+                  }}
+                >
+                  {idea}
+                </button>
+              )
+            )}
+          </div>
           <label>
             What should change? (optional)
             <textarea
@@ -108,8 +136,8 @@ export function RoomRedesign({ actor, room, photos }: { actor: string; room: str
           <label className="hf-photo-consent">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
-              Send this photo and my notes to OpenAI for this preview. I’ve removed faces and personal
-              details.
+              Send this photo and my notes to {provider} for this preview. I’ve removed faces and
+              personal details.
             </span>
           </label>
           <button className="btn small" type="submit" disabled={busy || !consent}>
