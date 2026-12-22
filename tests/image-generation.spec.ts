@@ -1,14 +1,79 @@
 import { expect, test } from '@playwright/test'
 
-test('Image Generation separates the sample generator and private photo editing', async ({ page }) => {
+const sample = {
+  id: 'sample',
+  label: 'Living room',
+  style: 'Contemporary',
+  products: [
+    { qty: 1, name: 'Noor linen sofa' },
+    { qty: 1, name: 'Mehr coffee table' },
+  ],
+}
+const fixture = (member: boolean) => ({ ready: true, member, remaining: 1, rooms: [], sample })
+
+test('Image Generation is one click away; a blank photo generates from the product list', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 740 })
+  let body = ''
+  let used = false
+  await page.route('**/api/image-studio', async (route) => {
+    if (route.request().method() === 'POST') {
+      body = route.request().postData() ?? ''
+      used = true
+      await route.fulfill({ contentType: 'image/webp', path: 'public/lounge.webp' })
+    } else {
+      await route.fulfill({ json: { ...fixture(false), remaining: Number(!used) } })
+    }
+  })
   await page.goto('/')
-  await page.getByRole('link', { name: 'Image Generation', exact: true }).click()
+  await page.getByRole('link', { name: 'Generate or edit a room image' }).click()
   await expect(page).toHaveURL(/image-generation$/)
-  await expect(page.getByRole('heading', { name: 'Generate a sample room', exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Edit an uploaded photo', exact: true })).toBeVisible()
-  await expect(page.getByText(/provider connection is still needed/)).toBeVisible()
-  await page.getByRole('button', { name: 'Open free trial' }).click()
-  await expect(page.getByText('Not available yet', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Sign in to add your own photo' })).toBeVisible()
+  await expect(page.getByText(/2 products included/)).toBeVisible()
+  await page.getByRole('button', { name: 'Generate room image' }).click()
+  await expect(page.getByRole('img', { name: 'AI-generated room concept' })).toBeVisible()
+  expect(body).toContain('name="room"')
+  expect(body).not.toContain('name="photo"')
+  expect(body).not.toContain('name="samplePhoto"')
+  await expect(page.getByRole('button', { name: 'Generate room image' })).toBeDisabled()
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
+})
+
+test('Use sample photo switches the same button to edit and keeps the original visible', async ({
+  page,
+}) => {
+  let body = ''
+  await page.route('**/api/image-studio', async (route) => {
+    if (route.request().method() === 'POST') {
+      body = route.request().postData() ?? ''
+      await route.fulfill({ contentType: 'image/webp', path: 'public/lounge.webp' })
+    } else await route.fulfill({ json: fixture(false) })
+  })
+  await page.goto('/image-generation')
+  await page.getByRole('button', { name: 'Use sample photo' }).click()
+  await page.getByRole('button', { name: 'Edit photo', exact: true }).click()
+  await expect(page.getByRole('img', { name: 'AI-edited room' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Original room photo' })).toBeVisible()
+  expect(body).toContain('name="samplePhoto"')
+  expect(body).not.toContain('name="photo"')
+})
+
+test('A signed-in customer adds one photo and edits without filling out a room form', async ({
+  page,
+}) => {
+  let body = ''
+  await page.route('**/api/image-studio', async (route) => {
+    if (route.request().method() === 'POST') {
+      body = route.request().postData() ?? ''
+      await route.fulfill({ contentType: 'image/webp', path: 'public/lounge.webp' })
+    } else await route.fulfill({ json: fixture(true) })
+  })
+  await page.goto('/image-generation')
+  await page.getByLabel('Add a photo (optional)').setInputFiles('public/lounge.webp')
+  await page.getByRole('button', { name: 'Edit photo', exact: true }).click()
+  await expect(page.getByRole('img', { name: 'AI-edited room' })).toBeVisible()
+  expect(body).toContain('name="photo"; filename="lounge.webp"')
+  expect(body).toContain('name="consent"')
+  expect(body).not.toContain('name="samplePhoto"')
 })

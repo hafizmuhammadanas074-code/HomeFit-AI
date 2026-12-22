@@ -30,31 +30,3 @@ test('Showcase profiles share a demo workspace and open safe sample AI tools', a
     workspace
   )
 })
-
-test('Sample edit chooses the existing image allowance and sends no photo upload or custom prompt', async ({
-  page,
-}) => {
-  let requestData: unknown
-  await page.route('**/api/ai-trial', async (route) => {
-    if (route.request().method() === 'POST') {
-      requestData = route.request().postDataJSON()
-      const sample = await import('node:fs/promises').then((fs) => fs.readFile('public/lounge.webp'))
-      await route.fulfill({ contentType: 'image/webp', body: sample })
-    } else {
-      await route.fulfill({
-        json: {
-          enabled: { recognition: false, generation: true },
-          signedIn: false,
-          quota: { generation: requestData === undefined },
-        },
-      })
-    }
-  })
-  await page.goto('/image-generation')
-  await page.getByRole('button', { name: 'Open free trial' }).click()
-  await page.getByRole('button', { name: 'AI edit the sample photo' }).click()
-  await expect(page.getByText('AI-edited sample room', { exact: true })).toBeVisible()
-  await expect(page.getByText('Original sample room', { exact: true })).toBeVisible()
-  expect(requestData).toEqual({ feature: 'generation', consent: true, imageMode: 'edit' })
-  await expect(page.getByRole('button', { name: 'Generate a sample room' })).toBeDisabled()
-})

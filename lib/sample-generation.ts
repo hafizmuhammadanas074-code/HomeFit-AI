@@ -18,7 +18,8 @@ export function sampleGenerationSettings(env: Record<string, string | undefined>
 
 export async function generateSampleImage(
   settings: NonNullable<ReturnType<typeof sampleGenerationSettings>>,
-  signal: AbortSignal
+  signal: AbortSignal,
+  description = prompt
 ) {
   try {
     const result = await fetch(
@@ -26,7 +27,7 @@ export async function generateSampleImage(
       {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + settings.key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, steps: 4 }),
+        body: JSON.stringify({ prompt: description, steps: 4 }),
         cache: 'no-store',
         redirect: 'error',
         signal: AbortSignal.any([signal, AbortSignal.timeout(25_000)]),

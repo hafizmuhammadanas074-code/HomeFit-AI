@@ -104,7 +104,8 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
     [busy, setBusy] = useState(false),
     [msg, setMsg] = useState(''),
     [start, setStart] = useState(false),
-    [launchStudio, setLaunchStudio] = useState(false)
+    [launchStudio, setLaunchStudio] = useState(false),
+    [returnToImages, setReturnToImages] = useState(false)
   const idea = ideas[slide]
   const selectedProduct = idea.points[spot]
   const {
@@ -116,11 +117,14 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
     if (location.search.includes('sign=demo')) setMode('demo')
     else if (location.search.includes('sign=in')) {
       setMode(hosted ? 'signin' : 'demo')
-      if (new URLSearchParams(location.search).get('target') === 'studio') setLaunchStudio(true)
+      const target = new URLSearchParams(location.search).get('target')
+      if (target === 'studio') setLaunchStudio(true)
+      if (target === 'image-generation') setReturnToImages(true)
     }
   }, [hosted])
   function open(which: string, fresh = false, studio = false) {
     setLaunchStudio(studio)
+    setReturnToImages(false)
     setStart(fresh)
     setMode(hosted ? which : 'demo')
     setMsg('')
@@ -134,6 +138,10 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
       const r = await send('auth', body)
       if (r.notice) {
         setMsg(r.notice)
+        return
+      }
+      if (returnToImages && r.role === 'customer' && mode === 'signin') {
+        location.assign('/image-generation')
         return
       }
       location.assign(
@@ -172,6 +180,9 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
           )}
           <a className="current" href="#home" onClick={() => setMenu(false)}>
             Home
+          </a>
+          <a href="/image-generation" onClick={() => setMenu(false)}>
+            Image Generation
           </a>
           <a href="/photo-studio" onClick={() => setMenu(false)}>
             Photo Studio
@@ -218,9 +229,9 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
               compare three costed designs for your own room.
             </p>
             <div className="heroActions">
-              <button className="btn" onClick={() => open('signup', true)}>
-                Start your home project <ArrowRight size={19} />
-              </button>
+              <a className="btn hf-image-entry" href="/image-generation">
+                Generate or edit a room image <ArrowRight size={19} />
+              </a>
               <button className="heroDemo" onClick={() => open('demo')}>
                 Explore the demo <ArrowRight size={16} />
               </button>
@@ -333,7 +344,7 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
               Compare two example plans <ArrowRight size={17} />
             </a>
             <a className="link" href="/image-generation">
-              Image Generation <ArrowRight size={17} />
+              Open Image Generation <ArrowRight size={17} />
             </a>
           </div>
         </section>

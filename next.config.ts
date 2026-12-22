@@ -2,7 +2,10 @@ import type { NextConfig } from 'next'
 const config: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
-  outputFileTracingIncludes: { '/api/ai-trial': ['./public/lounge.webp'] },
+  outputFileTracingIncludes: {
+    '/api/ai-trial': ['./public/lounge.webp'],
+    '/api/image-studio': ['./public/lounge.webp'],
+  },
   async headers() {
     return [
       {
