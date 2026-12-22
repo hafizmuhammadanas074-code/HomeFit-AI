@@ -180,6 +180,9 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
             Model Lab
           </a>
           <button onClick={() => open('demo')}>Try demo</button>
+          <a href="/showcase" onClick={() => setMenu(false)}>
+            Project Showcase
+          </a>
         </nav>
         <div className="row">
           <button className="textbtn signin" onClick={() => open('signin')}>

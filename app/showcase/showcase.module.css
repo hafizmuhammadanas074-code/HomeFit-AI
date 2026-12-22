@@ -1,0 +1,45 @@
+.roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.role {
+  padding: clamp(0.9rem, 2.4vw, 1.35rem);
+  border: 1px solid rgba(70, 65, 49, 0.24);
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 0.8rem;
+}
+.role > p {
+  margin: 0.6rem 0 1rem;
+}
+.profiles {
+  display: grid;
+  gap: 0.55rem;
+}
+.profiles button {
+  text-align: left;
+  justify-content: space-between;
+}
+.profiles button small {
+  margin-top: 0.2rem;
+  display: block;
+  font-weight: 400;
+}
+.run {
+  margin-top: 1rem;
+}
+.run summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.run ol {
+  padding-left: 1.25rem;
+}
+.run li {
+  margin: 0.5rem 0;
+}
+@media (max-width: 760px) {
+  .roles {
+    grid-template-columns: 1fr;
+  }
+}

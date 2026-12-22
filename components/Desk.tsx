@@ -225,6 +225,11 @@ export default function Desk({ initial }: { initial: View }) {
               <LogOut size={16} />
               {v.demo ? 'Switch demo profile' : 'Sign out'}
             </button>
+            {v.demo && (
+              <a className="link" href="/showcase">
+                Project Showcase
+              </a>
+            )}
           </div>
         </aside>
         {open && (

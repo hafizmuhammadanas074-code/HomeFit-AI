@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 
 type Feature = 'recognition' | 'generation'
+type ImageMode = 'generate' | 'edit'
 type Count = boolean | { remaining: number; dailyLimit: number }
 type Status = {
   enabled: Record<Feature, boolean>
@@ -25,10 +26,10 @@ export function AITrial({
   const visible = feature ? [feature] : features
   const [open, setOpen] = useState(profile)
   const [status, setStatus] = useState<Status>()
-  const [busy, setBusy] = useState<Feature>()
+  const [busy, setBusy] = useState<'recognition' | ImageMode>()
   const [message, setMessage] = useState('')
   const [observations, setObservations] = useState('')
-  const [image, setImage] = useState('')
+  const [image, setImage] = useState<{ url: string; mode: ImageMode }>()
   const currentImage = useRef('')
   const inflight = useRef(false)
 
@@ -54,17 +55,17 @@ export function AITrial({
     []
   )
 
-  async function run(feature: Feature) {
+  async function run(feature: Feature, imageMode?: ImageMode) {
     if (inflight.current) return
     inflight.current = true
-    setBusy(feature)
+    setBusy(imageMode ?? (feature === 'generation' ? 'generate' : 'recognition'))
     setMessage('')
     try {
       const res = await fetch('/api/ai-trial', {
         method: 'POST',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'x-homefit': '1' },
-        body: JSON.stringify({ feature, consent: true }),
+        body: JSON.stringify({ feature, consent: true, imageMode }),
       })
       if (!res.ok) {
         const body = await res.json().catch(() => null)
@@ -76,7 +77,7 @@ export function AITrial({
       } else {
         if (currentImage.current) URL.revokeObjectURL(currentImage.current)
         currentImage.current = URL.createObjectURL(await res.blob())
-        setImage(currentImage.current)
+        setImage({ url: currentImage.current, mode: imageMode ?? 'generate' })
       }
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'The trial could not be completed.')
@@ -126,7 +127,7 @@ export function AITrial({
           {!status && !message && <p role="status">Loading availability…</p>}
           {status && (
             <>
-              <ul className="hf-ai-usage">
+              <ul className="hf-ai-usage" role="list">
                 {visible.map((feature) => (
                   <li key={feature}>
                     <span>{names[feature]}</span>
@@ -170,16 +171,24 @@ export function AITrial({
                   {visible.includes('generation') && status.enabled.generation && (
                     <div className="stack">
                       <p>
-                        Generate a new living-room concept from a predefined description. No personal
-                        data is sent.
+                        Generate a room from a preset description, or send our bundled photo for an AI
+                        edit. These share one guest image try; no personal data is sent.
                       </p>
                       <button
                         type="button"
                         className="btn small"
                         disabled={!!busy || !hasQuota(status.quota?.generation)}
-                        onClick={() => void run('generation')}
+                        onClick={() => void run('generation', 'generate')}
                       >
-                        {busy === 'generation' ? 'Generating…' : 'Generate a sample room'}
+                        {busy === 'generate' ? 'Generating…' : 'Generate a sample room'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn small ghost"
+                        disabled={!!busy || !hasQuota(status.quota?.generation)}
+                        onClick={() => void run('generation', 'edit')}
+                      >
+                        {busy === 'edit' ? 'Editing…' : 'AI edit the sample photo'}
                       </button>
                     </div>
                   )}
@@ -230,8 +239,26 @@ export function AITrial({
           )}
           {image && (
             <div className="stack">
-              <img src={image} alt="Generated sample living-room concept" />
-              <a className="link" href={image} download="homefit-sample.webp">
+              {image.mode === 'edit' && (
+                <figure>
+                  <img src="/lounge.webp" alt="Original sample room" />
+                  <figcaption>Original sample room</figcaption>
+                </figure>
+              )}
+              <figure>
+                <img
+                  src={image.url}
+                  alt={
+                    image.mode === 'edit'
+                      ? 'AI-edited sample room'
+                      : 'Generated sample living-room concept'
+                  }
+                />
+                <figcaption>
+                  {image.mode === 'edit' ? 'AI-edited sample room' : 'Generated sample room'}
+                </figcaption>
+              </figure>
+              <a className="link" href={image.url} download="homefit-sample.webp">
                 Download concept
               </a>
             </div>
