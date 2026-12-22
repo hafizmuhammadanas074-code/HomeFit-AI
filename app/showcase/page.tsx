@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
+import { localShowcaseEnabled } from '@/lib/site-mode'
 import { Brand } from '@/components/ui'
 import { accounts } from '@/lib/seed'
 import { DemoRoles } from './roles'
@@ -11,7 +13,9 @@ export const metadata: Metadata = {
 
 const profiles = accounts.map(({ key, role, name, detail }) => ({ key, role, name, detail }))
 
+export const dynamic = 'force-dynamic'
 export default function Page() {
+  if (!localShowcaseEnabled()) redirect('/')
   return (
     <main className={styles.page}>
       <nav className={styles.nav} aria-label="Showcase navigation">

@@ -29,7 +29,7 @@ test('Image Generation is one click away; a blank photo generates from the produ
   await page.goto('/')
   await page.getByRole('link', { name: 'Generate or edit a room image' }).click()
   await expect(page).toHaveURL(/image-generation$/)
-  await expect(page.getByRole('link', { name: 'Sign in to add your own photo' })).toBeVisible()
+  await expect(page.getByLabel('Add a photo (optional)')).toBeVisible()
   await expect(page.getByText(/2 products included/)).toBeVisible()
   await page.getByRole('button', { name: 'Generate room image' }).click()
   await expect(page.getByRole('img', { name: 'AI-generated room concept' })).toBeVisible()

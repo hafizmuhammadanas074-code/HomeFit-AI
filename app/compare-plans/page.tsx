@@ -24,8 +24,8 @@ export default function ComparePlans() {
     <main className={styles.page}>
       <nav className={styles.nav} aria-label="Comparison navigation">
         <Brand />
-        <a className="link" href="/?sign=demo">
-          Open a sample project <ArrowRight size={17} />
+        <a className="link" href="/image-generation">
+          Open image tools <ArrowRight size={17} />
         </a>
       </nav>
       <header className={styles.hero}>
@@ -113,8 +113,8 @@ export default function ComparePlans() {
         </a>
       </details>
       <p>
-        <a className="btn" href="/?sign=demo">
-          Try the planner <ArrowRight size={17} />
+        <a className="btn" href="/image-generation">
+          Open Image Generation <ArrowRight size={17} />
         </a>
       </p>
     </main>

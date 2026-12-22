@@ -18,7 +18,7 @@ export default function Page() {
         </a>
       </nav>
       <header className={styles.hero}>
-        <span className="kicker">Cloudflare · Live AI</span>
+        <span className="kicker">Free room image tools</span>
         <h1>Image Generation</h1>
         <p>
           Add a photo to edit it. Leave it blank to generate a new room using all the products in the

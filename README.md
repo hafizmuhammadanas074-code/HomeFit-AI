@@ -1,6 +1,6 @@
 # HomeFit AI
 
-A Next.js interior-design and renovation planner with Supabase accounts, private storage, and a no-key demo mode.
+A free room image and furniture studio. The public site supports local photo analysis, optional live sample analysis, generation, editing, and furniture selection. Provider quotas still apply. Production demo profiles are disabled; private saved-project data is separate.
 
 This repository contains the deployed application and assets, plus the database schema, tests, and recommendation-model training materials. No environment files, credentials, user records, or build output are included.
 
@@ -13,9 +13,9 @@ npm ci
 npm run dev
 ```
 
-Open [localhost](http://127.0.0.1:3000) and select **Try demo**. No account or external API key is needed. With no Supabase variables the development server uses Node's SQLite module and creates a local database under `.homefit`. A browser cookie selects a private demo workspace. Use the same browser when switching roles. A separate browser profile starts another workspace. Use fictional information and sample images in demos.
+Open [localhost](http://127.0.0.1:3000) for the public studio. To enable the isolated legacy role fixtures for local testing only, set `HOMEFIT_LOCAL_CLASSIC_DEMO=1` before starting the local server. The switch is ignored on Vercel. No account or external API key is needed for those local fixtures. With no Supabase variables the development server uses Node's SQLite module and creates a local database under `.homefit`. A browser cookie selects a private demo workspace. Use the same browser when switching roles. A separate browser profile starts another workspace. Use fictional information and sample images in demos.
 
-### A short examiner walkthrough
+### Legacy local role-fixture walkthrough
 
 1. Choose **Amina Khan**, open **Design studio** and compare the three plans for her 3.6 × 3 m bedroom. The initial Balanced estimate is PKR 61,816. Ask “Make it brighter and reduce the cost by 15%”. Inspect the cost change, retained dimensions, earlier versions and staged tasks.
 2. Add the plan to the list or compare pieces in **Catalogue**. Save a favourite, reload, then open **Shopping list** and request a quote. Use a distinctive note to identify the new request.

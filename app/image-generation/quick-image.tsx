@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Sparkles } from 'lucide-react'
-import type { ImageRoom } from '@/lib/image-studio-plan'
+import type { ImageRoom, StudioProduct } from '@/lib/image-studio-plan'
 import style from './quick-image.module.css'
 
 type Status = {
@@ -11,6 +11,7 @@ type Status = {
   remaining: number
   rooms: ImageRoom[]
   sample: ImageRoom
+  products?: StudioProduct[]
 }
 type Result = { url: string; edited: boolean; original: string }
 const sample = '/lounge.webp'
@@ -19,6 +20,8 @@ const signIn = '/?sign=in&target=image-generation'
 export function QuickImage() {
   const [state, setState] = useState<Status>()
   const [room, setRoom] = useState('')
+  const [chosen, setChosen] = useState<string[]>([])
+  const [search, setSearch] = useState('')
   const [file, setFile] = useState<File>()
   const [source, setSource] = useState('')
   const [result, setResult] = useState<Result>()
@@ -30,6 +33,14 @@ export function QuickImage() {
   const output = useRef<HTMLDivElement>(null)
   const active = state?.rooms.find((item) => item.id === room) ?? state?.sample
   const editing = !!source
+  const catalogue = state?.products ?? []
+  const matches = catalogue.filter((p) =>
+    [p.name, p.category, p.material].some((s) => s.toLowerCase().includes(search.trim().toLowerCase()))
+  )
+  const chosenProducts = catalogue.filter((p) => chosen.includes(p.id))
+  const included = chosenProducts.length
+    ? chosenProducts.map((p) => ({ name: p.name, qty: 1 }))
+    : (active?.products ?? [])
 
   async function refresh(signal?: AbortSignal, chooseFirst = false) {
     const response = await fetch('/api/image-studio', { cache: 'no-store', signal })
@@ -88,6 +99,7 @@ export function QuickImage() {
     const data = new FormData()
     data.set('room', active.id)
     data.set('consent', '1')
+    if (chosenProducts.length) data.set('products', chosenProducts.map((p) => p.id).join(','))
     if (file) data.set('photo', file)
     else if (editing) data.set('samplePhoto', '1')
     try {
@@ -135,14 +147,88 @@ export function QuickImage() {
             </select>
           </label>
         ) : null}
+        {catalogue.length > 0 && (
+          <details id="products" open className={style.catalogue}>
+            <summary>
+              Choose furniture
+              {chosenProducts.length ? ' · ' + chosenProducts.length + ' added' : ' (optional)'}
+            </summary>
+            <label>
+              Find a product
+              <input
+                type="search"
+                placeholder="Try sofa, wood or lighting"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </label>
+            <div
+              className={style.productList}
+              role="group"
+              aria-label="Furniture and finishes"
+              tabIndex={0}
+            >
+              {matches.length ? (
+                matches.map((item) => (
+                  <label key={item.id}>
+                    <input
+                      type="checkbox"
+                      checked={chosen.includes(item.id)}
+                      disabled={busy || (chosen.length >= 12 && !chosen.includes(item.id))}
+                      onChange={(e) => {
+                        setChosen((list) =>
+                          e.target.checked
+                            ? [...list, item.id].slice(0, 12)
+                            : list.filter((id) => id !== item.id)
+                        )
+                      }}
+                    />
+                    <span>
+                      <strong>{item.name}</strong>
+                      <small>
+                        {item.category} · {item.material}
+                      </small>
+                    </span>
+                  </label>
+                ))
+              ) : (
+                <p>No matching products.</p>
+              )}
+            </div>
+            {chosenProducts.length > 0 && (
+              <div className={style.selected} aria-label="Selected products">
+                {chosenProducts.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="choice"
+                    disabled={busy}
+                    aria-label={'Remove ' + p.name}
+                    onClick={() => setChosen((list) => list.filter((id) => id !== p.id))}
+                  >
+                    {p.name} ×
+                  </button>
+                ))}
+              </div>
+            )}
+            <small>
+              Add up to 12 items. If you leave this blank, we use the current room plan or sample
+              products.
+            </small>
+          </details>
+        )}
         {active && (
           <details>
             <summary>
-              {active.products.length} products included ·{' '}
-              {active.id === 'sample' ? 'sample plan' : 'selected room plan'}
+              {included.length} products included ·{' '}
+              {chosenProducts.length
+                ? 'your selection'
+                : active.id === 'sample'
+                  ? 'sample plan'
+                  : 'selected room plan'}
             </summary>
             <ul>
-              {active.products.map(({ name, qty }, i) => (
+              {included.map(({ name, qty }, i) => (
                 <li key={i}>
                   {qty} × {name}
                 </li>
@@ -151,25 +237,15 @@ export function QuickImage() {
           </details>
         )}
         <div>
-          {state?.member ? (
-            <>
-              <label htmlFor="studio-photo">Add a photo (optional)</label>
-              <input
-                ref={upload}
-                type="file"
-                id="studio-photo"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={busy}
-                onChange={(e) => choose(e.currentTarget.files?.[0])}
-              />
-            </>
-          ) : (
-            <p>
-              <a className="link" href={signIn}>
-                Sign in to add your own photo
-              </a>
-            </p>
-          )}
+          <label htmlFor="studio-photo">Add a photo (optional)</label>
+          <input
+            ref={upload}
+            type="file"
+            id="studio-photo"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={busy}
+            onChange={(e) => choose(e.currentTarget.files?.[0])}
+          />
           <div className="hf-comparison-links">
             {source !== sample && (
               <button
@@ -191,7 +267,7 @@ export function QuickImage() {
         <p className={style.note}>
           {editing
             ? 'Selecting Edit photo sends this image to Cloudflare. Your original is not overwritten or saved by this tool.'
-            : 'All listed products are included in the request. The result is an AI concept, not an exact catalogue render.'}
+            : 'Selected products guide the image. It’s a visual concept, not an exact catalogue render.'}
         </p>
         <button type="submit" className="btn" disabled={!state?.ready || !state.remaining || busy}>
           <Sparkles size={18} aria-hidden="true" />{' '}
@@ -204,7 +280,14 @@ export function QuickImage() {
               ? 'Image Generation is temporarily unavailable.'
               : state.member
                 ? 'No image tries are left today.'
-                : 'No guest image tries are available. Sign in for more.'}
+                : 'No free visitor image tries are available right now.'}
+          </p>
+        )}
+        {state && !state.member && !state.remaining && state.ready && (
+          <p>
+            <a href={signIn} className="link">
+              Sign in for free daily tries
+            </a>
           </p>
         )}
         {message && (

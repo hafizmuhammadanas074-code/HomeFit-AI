@@ -1,5 +1,5 @@
 import { seed } from './seed'
-import { getPlan, type Room, type State } from './types'
+import { getPlan, type Product, type Room, type State } from './types'
 
 export type ImageRoom = {
   id: string
@@ -48,4 +48,31 @@ export function productImagePrompt(room: ImageRoom, editing: boolean) {
     'Product list [quantity,name]: ' + JSON.stringify(products) + '.',
     'No people, signage or text.',
   ].join(' ')
+}
+
+export const maxStudioProducts = 12
+export type StudioProduct = Pick<Product, 'id' | 'name' | 'category' | 'material' | 'price'>
+
+export function studioProducts(products: Product[]): StudioProduct[] {
+  return products
+    .filter((product) => product.stock)
+    .map(({ id, name, category, material, price }) => ({
+      id,
+      name,
+      category,
+      material,
+      price,
+    }))
+}
+
+export function withStudioProducts(
+  room: ImageRoom,
+  catalogue: StudioProduct[],
+  ids: string[]
+): ImageRoom | null {
+  if (!ids.length) return room
+  if (ids.length > maxStudioProducts || new Set(ids).size !== ids.length) return null
+  const matches = ids.map((id) => catalogue.find((product) => product.id === id))
+  if (matches.some((product) => !product)) return null
+  return { ...room, products: matches.map((product) => ({ name: product!.name, qty: 1 })) }
 }

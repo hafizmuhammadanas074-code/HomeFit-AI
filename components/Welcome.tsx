@@ -95,7 +95,15 @@ const auth = z.object({
   email: z.email('Enter a valid email.'),
   password: z.string().min(8, 'Use at least eight characters.').max(128),
 })
-export default function Welcome({ hosted }: { hosted: boolean }) {
+export default function Welcome({
+  hosted,
+  demoAllowed = true,
+  accountOnly = false,
+}: {
+  hosted: boolean
+  demoAllowed?: boolean
+  accountOnly?: boolean
+}) {
   const [slide, setSlide] = useState(0),
     [spot, setSpot] = useState(-1),
     [menu, setMenu] = useState(false),
@@ -114,19 +122,20 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
     formState: { errors },
   } = useForm({ resolver: zodResolver(auth) })
   useEffect(() => {
-    if (location.search.includes('sign=demo')) setMode('demo')
+    if (demoAllowed && location.search.includes('sign=demo')) setMode('demo')
     else if (location.search.includes('sign=in')) {
       setMode(hosted ? 'signin' : 'demo')
       const target = new URLSearchParams(location.search).get('target')
       if (target === 'studio') setLaunchStudio(true)
       if (target === 'image-generation') setReturnToImages(true)
     }
-  }, [hosted])
+  }, [hosted, demoAllowed])
   function open(which: string, fresh = false, studio = false) {
     setLaunchStudio(studio)
     setReturnToImages(false)
     setStart(fresh)
-    setMode(hosted ? which : 'demo')
+    if (which === 'demo' && !demoAllowed) return
+    setMode(hosted ? which : demoAllowed ? 'demo' : '')
     setMsg('')
     setGallery(-1)
     setMenu(false)
@@ -170,192 +179,208 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
   const signup = mode === 'signup'
   return (
     <>
-      <header className="top bound">
-        <Brand />
-        <nav id="welcome-navigation" aria-label="Main navigation" className={menu ? 'open' : ''}>
-          {menu && (
-            <button className="link mobileNavSignIn" onClick={() => open('signin')}>
-              Sign in
-            </button>
-          )}
-          <a className="current" href="#home" onClick={() => setMenu(false)}>
-            Home
-          </a>
-          <a href="/image-generation" onClick={() => setMenu(false)}>
-            Image Generation
-          </a>
-          <a href="/photo-studio" onClick={() => setMenu(false)}>
-            Photo Studio
-          </a>
-          <a href="/model-lab" onClick={() => setMenu(false)}>
-            Model Lab
-          </a>
-          <button onClick={() => open('demo')}>Try demo</button>
-          <a href="/showcase" onClick={() => setMenu(false)}>
-            Project Showcase
-          </a>
-        </nav>
-        <div className="row">
-          <button className="textbtn signin" onClick={() => open('signin')}>
-            Sign in
-          </button>
-          <button className="btn small" onClick={() => open('signup', true)}>
-            Get started <ArrowUpRight size={17} />
-          </button>
-          <button
-            className="icon mobile"
-            onClick={() => setMenu(!menu)}
-            aria-label={menu ? 'Close navigation' : 'Open navigation'}
-            aria-controls="welcome-navigation"
-            aria-expanded={menu}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </div>
-      </header>
-      <main id="home">
-        <div className="bound hero">
-          <div className="intro">
-            <div className="kicker">
-              <Sparkles size={17} /> Interior planning in PKR
-            </div>
-            <h1>
-              Plan your room.
-              <br />
-              <em>Make it yours.</em>
-            </h1>
-            <p>
-              Analyse a sample room with Gemini, see why the model recommends different furniture, or
-              compare three costed designs for your own room.
-            </p>
-            <div className="heroActions">
-              <a className="btn hf-image-entry" href="/image-generation">
-                Generate or edit a room image <ArrowRight size={19} />
+      {!accountOnly ? (
+        <>
+          <header className="top bound">
+            <Brand />
+            <nav id="welcome-navigation" aria-label="Main navigation" className={menu ? 'open' : ''}>
+              {menu && (
+                <button className="link mobileNavSignIn" onClick={() => open('signin')}>
+                  Sign in
+                </button>
+              )}
+              <a className="current" href="#home" onClick={() => setMenu(false)}>
+                Home
               </a>
-              <button className="heroDemo" onClick={() => open('demo')}>
-                Explore the demo <ArrowRight size={16} />
+              <a href="/image-generation" onClick={() => setMenu(false)}>
+                Image Generation
+              </a>
+              <a href="/photo-studio" onClick={() => setMenu(false)}>
+                Photo Studio
+              </a>
+              <a href="/model-lab" onClick={() => setMenu(false)}>
+                Model Lab
+              </a>
+              <button onClick={() => open('demo')}>Try demo</button>
+              <a href="/showcase" onClick={() => setMenu(false)}>
+                Project Showcase
+              </a>
+            </nav>
+            <div className="row">
+              <button className="textbtn signin" onClick={() => open('signin')}>
+                Sign in
+              </button>
+              <button className="btn small" onClick={() => open('signup', true)}>
+                Get started <ArrowUpRight size={17} />
+              </button>
+              <button
+                className="icon mobile"
+                onClick={() => setMenu(!menu)}
+                aria-label={menu ? 'Close navigation' : 'Open navigation'}
+                aria-controls="welcome-navigation"
+                aria-expanded={menu}
+              >
+                {menu ? <X /> : <Menu />}
               </button>
             </div>
-            <div className="mobileQuickStart">
-              <p>See a sample room plan without creating an account.</p>
-              <ol aria-label="Plan a room in three steps">
-                <li>
-                  <span>1</span> Measure your room
-                </li>
-                <li>
-                  <span>2</span> Compare plans
-                </li>
-                <li>
-                  <span>3</span> See why each plan fits
-                </li>
-              </ol>
-            </div>
-          </div>
-          <div className="showcaseFrame">
-            <div className="showcase">
-              <RoomArt room={idea.room} key={slide} className="heroArt" />
-              {idea.points.map(([x, y, label, price], i) => (
-                <button
-                  key={label}
-                  aria-label={label}
-                  aria-expanded={i === spot}
-                  className="spot"
-                  style={{ left: x + '%', top: y + '%' }}
-                  onClick={() => setSpot(spot === i ? -1 : i)}
-                >
-                  <Plus size={17} />
-                  {spot === i && (
-                    <span
-                      style={{
-                        left: x > 65 ? 'auto' : -16,
-                        right: x > 65 ? -12 : 'auto',
-                        top: y < 40 ? 43 : 'auto',
-                        bottom: y < 40 ? 'auto' : 43,
-                      }}
-                    >
-                      {label}
-                      <small>Estimated · {pkr(price)}</small>
-                    </span>
-                  )}
-                </button>
-              ))}
-              <div className="caption">
-                <button onClick={() => setGallery(slide)}>
-                  <span>
-                    {idea.room} <span> / </span> 0{slide + 1}
-                  </span>
-                  <strong>{idea.name}</strong>
-                </button>
-                <div className="row">
-                  <button aria-label="Previous design" onClick={() => turn(-1)}>
-                    <ArrowLeft />
-                  </button>
-                  <button aria-label="Next design" onClick={() => turn(1)}>
-                    <ArrowRight />
+          </header>
+          <main id="home">
+            <div className="bound hero">
+              <div className="intro">
+                <div className="kicker">
+                  <Sparkles size={17} /> Interior planning in PKR
+                </div>
+                <h1>
+                  Plan your room.
+                  <br />
+                  <em>Make it yours.</em>
+                </h1>
+                <p>
+                  Analyse a sample room with Gemini, see why the model recommends different furniture, or
+                  compare three costed designs for your own room.
+                </p>
+                <div className="heroActions">
+                  <a className="btn hf-image-entry" href="/image-generation">
+                    Generate or edit a room image <ArrowRight size={19} />
+                  </a>
+                  <button className="heroDemo" onClick={() => open('demo')}>
+                    Explore the demo <ArrowRight size={16} />
                   </button>
                 </div>
+                <div className="mobileQuickStart">
+                  <p>See a sample room plan without creating an account.</p>
+                  <ol aria-label="Plan a room in three steps">
+                    <li>
+                      <span>1</span> Measure your room
+                    </li>
+                    <li>
+                      <span>2</span> Compare plans
+                    </li>
+                    <li>
+                      <span>3</span> See why each plan fits
+                    </li>
+                  </ol>
+                </div>
+              </div>
+              <div className="showcaseFrame">
+                <div className="showcase">
+                  <RoomArt room={idea.room} key={slide} className="heroArt" />
+                  {idea.points.map(([x, y, label, price], i) => (
+                    <button
+                      key={label}
+                      aria-label={label}
+                      aria-expanded={i === spot}
+                      className="spot"
+                      style={{ left: x + '%', top: y + '%' }}
+                      onClick={() => setSpot(spot === i ? -1 : i)}
+                    >
+                      <Plus size={17} />
+                      {spot === i && (
+                        <span
+                          style={{
+                            left: x > 65 ? 'auto' : -16,
+                            right: x > 65 ? -12 : 'auto',
+                            top: y < 40 ? 43 : 'auto',
+                            bottom: y < 40 ? 'auto' : 43,
+                          }}
+                        >
+                          {label}
+                          <small>Estimated · {pkr(price)}</small>
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                  <div className="caption">
+                    <button onClick={() => setGallery(slide)}>
+                      <span>
+                        {idea.room} <span> / </span> 0{slide + 1}
+                      </span>
+                      <strong>{idea.name}</strong>
+                    </button>
+                    <div className="row">
+                      <button aria-label="Previous design" onClick={() => turn(-1)}>
+                        <ArrowLeft />
+                      </button>
+                      <button aria-label="Next design" onClick={() => turn(1)}>
+                        <ArrowRight />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <p className="showcaseGuide" aria-live="polite">
+                  {selectedProduct ? (
+                    <>
+                      <b>{selectedProduct[2]}</b> · Est. {pkr(selectedProduct[3])}
+                    </>
+                  ) : (
+                    'Explore the room: tap a + to see an item and its estimated price.'
+                  )}
+                </p>
               </div>
             </div>
-            <p className="showcaseGuide" aria-live="polite">
-              {selectedProduct ? (
-                <>
-                  <b>{selectedProduct[2]}</b> · Est. {pkr(selectedProduct[3])}
-                </>
-              ) : (
-                'Explore the room: tap a + to see an item and its estimated price.'
-              )}
-            </p>
-          </div>
-        </div>
-        <section id="ai-trial" className="bound hf-ai-paths" aria-labelledby="ai-paths-title">
-          <div className="kicker">Try these without signing up</div>
-          <h2 id="ai-paths-title">See what HomeFit does</h2>
-          <div className="hf-ai-path-grid">
-            <a href="/photo-studio" className="hf-ai-path">
-              <Camera aria-hidden="true" size={25} />
-              <h3>Photo Studio</h3>
-              <p>Measure colours in the sample, preview a warmer finish and ask Gemini what it sees.</p>
-              <span>
-                Open Photo Studio <ArrowRight size={17} />
-              </span>
-            </a>
-            <button className="hf-ai-path" type="button" onClick={() => open('demo', false, true)}>
-              <Sparkles aria-hidden="true" size={25} />
-              <h3>Design Studio</h3>
-              <p>
-                Open a sample room, generate three costed designs and revise one without losing the
-                original.
-              </p>
-              <span>
-                Try Design Studio <ArrowRight size={17} />
-              </span>
-            </button>
-            <a href="/model-lab" className="hf-ai-path">
-              <BarChart3 aria-hidden="true" size={25} />
-              <h3>Model Lab</h3>
-              <p>Change the example household and see how the trained model reranks the furniture.</p>
-              <span>
-                Open Model Lab <ArrowRight size={17} />
-              </span>
-            </a>
-          </div>
-          <div className="hf-comparison-links">
-            <a className="link" href="/compare-plans">
-              Compare two example plans <ArrowRight size={17} />
-            </a>
-            <a className="link" href="/image-generation">
-              Open Image Generation <ArrowRight size={17} />
-            </a>
-          </div>
-        </section>
-      </main>
-      <footer className="bound between">
-        <Brand />
-        <small>
-          Concept imagery and illustrative PKR estimates. Confirm prices and availability with the
-          provider.
-        </small>
-      </footer>
+            <section id="ai-trial" className="bound hf-ai-paths" aria-labelledby="ai-paths-title">
+              <div className="kicker">Try these without signing up</div>
+              <h2 id="ai-paths-title">See what HomeFit does</h2>
+              <div className="hf-ai-path-grid">
+                <a href="/photo-studio" className="hf-ai-path">
+                  <Camera aria-hidden="true" size={25} />
+                  <h3>Photo Studio</h3>
+                  <p>
+                    Measure colours in the sample, preview a warmer finish and ask Gemini what it sees.
+                  </p>
+                  <span>
+                    Open Photo Studio <ArrowRight size={17} />
+                  </span>
+                </a>
+                <button className="hf-ai-path" type="button" onClick={() => open('demo', false, true)}>
+                  <Sparkles aria-hidden="true" size={25} />
+                  <h3>Design Studio</h3>
+                  <p>
+                    Open a sample room, generate three costed designs and revise one without losing the
+                    original.
+                  </p>
+                  <span>
+                    Try Design Studio <ArrowRight size={17} />
+                  </span>
+                </button>
+                <a href="/model-lab" className="hf-ai-path">
+                  <BarChart3 aria-hidden="true" size={25} />
+                  <h3>Model Lab</h3>
+                  <p>
+                    Change the example household and see how the trained model reranks the furniture.
+                  </p>
+                  <span>
+                    Open Model Lab <ArrowRight size={17} />
+                  </span>
+                </a>
+              </div>
+              <div className="hf-comparison-links">
+                <a className="link" href="/compare-plans">
+                  Compare two example plans <ArrowRight size={17} />
+                </a>
+                <a className="link" href="/image-generation">
+                  Open Image Generation <ArrowRight size={17} />
+                </a>
+              </div>
+            </section>
+          </main>
+          <footer className="bound between">
+            <Brand />
+            <small>
+              Concept imagery and illustrative PKR estimates. Confirm prices and availability with the
+              provider.
+            </small>
+          </footer>
+        </>
+      ) : (
+        <main className="bound">
+          <Brand />
+          <h1>Sign in to HomeFit</h1>
+          <a className="link" href="/">
+            Back to the free studio
+          </a>
+        </main>
+      )}
       {gallery >= 0 && (
         <Modal title={ideas[gallery].name} close={() => setGallery(-1)}>
           <RoomArt className="inspo" room={ideas[gallery].room} />

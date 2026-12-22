@@ -15,3 +15,17 @@ test('Image generation includes every product from the selected plan and exposes
     assert.match(productImagePrompt(room, true), /Redesign the pictured room/)
   }
 })
+
+test('Studio selection uses only available catalogue items and rejects duplicate or unknown IDs', async () => {
+  const { studioProducts, withStudioProducts } = await import('../lib/image-studio-plan')
+  const s = seed()
+  const catalogue = studioProducts(s.products)
+  const [first, second] = catalogue
+  const result = withStudioProducts(sampleImageRoom, catalogue, [second.id, first.id])
+  assert.deepEqual(
+    result?.products.map((p) => p.name),
+    [second.name, first.name]
+  )
+  assert.equal(withStudioProducts(sampleImageRoom, catalogue, [first.id, first.id]), null)
+  assert.equal(withStudioProducts(sampleImageRoom, catalogue, ['not-in-the-catalogue']), null)
+})

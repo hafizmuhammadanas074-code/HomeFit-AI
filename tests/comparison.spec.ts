@@ -19,6 +19,6 @@ test('Compare two demo plans without signing in, including mobile and model evid
   await page.setViewportSize({ width: 320, height: 720 })
   expect((await cards.nth(1).boundingBox())!.y).toBeGreaterThan((await cards.nth(0).boundingBox())!.y)
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
-  await page.getByRole('link', { name: 'Try the planner' }).click()
-  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('link', { name: 'Open Image Generation' }).click()
+  await expect(page).toHaveURL(/image-generation$/)
 })

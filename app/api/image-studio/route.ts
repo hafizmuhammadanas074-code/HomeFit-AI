@@ -4,7 +4,15 @@ import { z } from 'zod'
 import { boundedMultipart } from '@/lib/request-body'
 import { generateSampleImage, sampleGenerationSettings } from '@/lib/sample-generation'
 import { editWithCloudflare } from '@/lib/cloudflare-room-image'
-import { ownedImageRooms, productImagePrompt, sampleImageRoom } from '@/lib/image-studio-plan'
+import {
+  maxStudioProducts,
+  ownedImageRooms,
+  productImagePrompt,
+  sampleImageRoom,
+  studioProducts,
+  withStudioProducts,
+} from '@/lib/image-studio-plan'
+import { products } from '@/lib/catalog'
 import { cleanImage } from '@/lib/photos'
 import {
   readGuestTrial,
@@ -19,17 +27,23 @@ export const maxDuration = 75
 const headers = { 'Cache-Control': 'private, no-store', 'Cross-Origin-Resource-Policy': 'same-origin' }
 const maxBytes = 3_100_000
 const settings = () => (hosted ? sampleGenerationSettings() : null)
+const publicProducts = studioProducts(products)
 const formFields = z.strictObject({
   room: z.union([z.literal('sample'), uuid]),
   samplePhoto: z.literal('1').optional(),
   consent: z.literal('1'),
+  products: z.string().max(450).optional(),
 })
 
 async function customer() {
   try {
     const c = await session()
     return !c.demo && c.me.role === 'customer' && c.client
-      ? { rooms: ownedImageRooms(c.s, c.me.id), client: c.client }
+      ? {
+          rooms: ownedImageRooms(c.s, c.me.id),
+          products: studioProducts(c.s.products),
+          client: c.client,
+        }
       : null
   } catch (e) {
     if (e instanceof Problem && e.status === 401) return null
@@ -47,7 +61,14 @@ export async function GET(req: Request) {
   try {
     if (!settings())
       return Response.json(
-        { ready: false, member: false, remaining: 0, rooms: [], sample: sampleImageRoom },
+        {
+          ready: false,
+          member: false,
+          remaining: 0,
+          rooms: [],
+          sample: sampleImageRoom,
+          products: publicProducts,
+        },
         { headers }
       )
     const c = await customer()
@@ -55,7 +76,14 @@ export async function GET(req: Request) {
       ? (await readMemberTrial(c.client)).generation.remaining
       : Number((await readGuestTrial(req)).generation)
     return Response.json(
-      { ready: true, member: !!c, remaining, rooms: c?.rooms ?? [], sample: sampleImageRoom },
+      {
+        ready: true,
+        member: !!c,
+        remaining,
+        rooms: c?.rooms ?? [],
+        sample: sampleImageRoom,
+        products: c?.products ?? publicProducts,
+      },
       { headers }
     )
   } catch (e) {
@@ -73,7 +101,7 @@ export async function POST(req: Request) {
     const fields: Record<string, FormDataEntryValue> = Object.create(null)
     for (const [key, value] of data) {
       requireThat(
-        !(key in fields) && ['room', 'samplePhoto', 'consent', 'photo'].includes(key),
+        !(key in fields) && ['room', 'samplePhoto', 'consent', 'photo', 'products'].includes(key),
         'Invalid image request.',
         400
       )
@@ -83,9 +111,20 @@ export async function POST(req: Request) {
     const input = formFields.parse(rest)
     requireThat(photo === undefined || photo instanceof File, 'Choose a valid photo.', 400)
     requireThat(!(photo && input.samplePhoto), 'Choose only one photo.', 400)
-    requireThat(!photo || c, 'Sign in as a customer to edit your own photo.', 401)
     const room = input.room === 'sample' ? sampleImageRoom : c?.rooms.find((x) => x.id === input.room)
     requireThat(room, 'That room’s selected plan is unavailable.', 404)
+    const ids = input.products
+      ? z.array(uuid).max(maxStudioProducts).parse(input.products.split(','))
+      : []
+    const composed = withStudioProducts(room, c?.products ?? publicProducts, ids)
+    requireThat(composed, 'A selected product is no longer available. Refresh the catalogue.', 400)
+    if (photo && !c)
+      requireThat(
+        (await readGuestTrial(req)).generation,
+        'No free visitor image tries are available right now.',
+        429
+      )
+
     const source =
       photo instanceof File
         ? await cleanImage(photo)
@@ -101,7 +140,7 @@ export async function POST(req: Request) {
       c ? 'No image tries are left today.' : 'No guest image tries are available. Sign in for more.',
       429
     )
-    const description = productImagePrompt(room, !!source)
+    const description = productImagePrompt(composed, !!source)
     const result = source
       ? await editWithCloudflare({ ...config, provider: 'cloudflare' }, source, description, req.signal)
       : await generateSampleImage(config, req.signal, description)

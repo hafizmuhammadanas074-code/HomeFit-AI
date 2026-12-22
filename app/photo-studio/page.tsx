@@ -19,9 +19,12 @@ export default function Page() {
         </a>
       </nav>
       <header className={styles.hero}>
-        <span className="kicker">Room analysis · no uploads needed</span>
+        <span className="kicker">Free photo analysis</span>
         <h1>Room Photo Studio</h1>
-        <p>Compare what your browser measures from a photo with what Gemini recognises in the room.</p>
+        <p>
+          Choose your own photo for on-device colours and brightness, or try live Gemini analysis on the
+          bundled sample.
+        </p>
         <a className="link" href="#ai-trial">
           Skip to Gemini photo analysis
         </a>

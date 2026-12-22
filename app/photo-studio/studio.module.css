@@ -62,3 +62,19 @@
   width: 100%;
   margin: 0.8rem 0;
 }
+.inputBar {
+  display: flex;
+  gap: 0.5rem 0.85rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+}
+.inputBar label {
+  font-weight: 650;
+}
+.inputBar input {
+  max-width: 100%;
+}
+.inputBar small {
+  width: 100%;
+}

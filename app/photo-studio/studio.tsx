@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { AITrial } from '@/components/AITrial'
 import common from '../compare-plans/comparison.module.css'
 import styles from './studio.module.css'
@@ -54,6 +54,9 @@ function summarize(image: HTMLImageElement) {
 }
 export function PhotoStudio() {
   const [split, setSplit] = useState(50)
+  const [source, setSource] = useState(photo)
+  const [uploadError, setUploadError] = useState('')
+  const upload = useRef<HTMLInputElement>(null)
   const [analysis, setAnalysis] = useState<ReturnType<typeof summarize> | null>(null)
   const [failed, setFailed] = useState(false)
   const slider = useId(),
@@ -62,28 +65,77 @@ export function PhotoStudio() {
     const image = new Image()
     image.onload = () => {
       try {
+        if (image.naturalWidth * image.naturalHeight > 24_000_000) throw Error()
         setAnalysis(summarize(image))
       } catch {
         setFailed(true)
       }
     }
     image.onerror = () => setFailed(true)
-    image.src = photo
+    image.src = source
     return () => {
       image.onload = null
       image.onerror = null
+      if (source !== photo) URL.revokeObjectURL(source)
     }
-  }, [])
+  }, [source])
   return (
     <>
+      <div className={styles.inputBar}>
+        <label htmlFor="analyse-photo">Choose a photo (optional)</label>
+        <input
+          id="analyse-photo"
+          ref={upload}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            const file = e.currentTarget.files?.[0]
+            if (!file) return
+            if (
+              !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+              file.size > 6_000_000
+            ) {
+              setUploadError('Choose a JPEG, PNG or WebP photo up to 6 MB.')
+              e.currentTarget.value = ''
+              return
+            }
+            setUploadError('')
+            setAnalysis(null)
+            setFailed(false)
+            setSource(URL.createObjectURL(file))
+          }}
+        />
+        {source !== photo && (
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              if (upload.current) upload.current.value = ''
+              setUploadError('')
+              setAnalysis(null)
+              setFailed(false)
+              setSource(photo)
+            }}
+          >
+            Use sample instead
+          </button>
+        )}
+        <small>Your chosen photo stays on this device.</small>
+        {uploadError && <p role="alert">{uploadError}</p>}
+      </div>
       <div className={common.grid}>
         <section className={common.card} aria-labelledby="treatment-heading">
           <div className={common.details}>
             <h2 id="treatment-heading">Original vs. warm colours</h2>
             <div className={styles.frame}>
-              <img src={photo} width={1448} height={1086} alt="Sample living room with a cream sofa" />
               <img
-                src={photo}
+                src={source}
+                width={1448}
+                height={1086}
+                alt={source === photo ? 'Sample living room with a cream sofa' : 'Your selected photo'}
+              />
+              <img
+                src={source}
                 width={1448}
                 height={1086}
                 alt=""
@@ -139,7 +191,7 @@ export function PhotoStudio() {
                   <p>Percentages describe the sampled pixels, not room lighting or surface sizes.</p>
                 </>
               ) : (
-                <p>Reading colours from the sample…</p>
+                <p>Reading colours from the photo…</p>
               )}
             </div>
           </div>
@@ -147,8 +199,12 @@ export function PhotoStudio() {
       </div>
       <section className={styles.gemini} aria-labelledby="gemini-heading">
         <h2 id="gemini-heading">What Gemini recognises</h2>
-        <p>Send the same sample to Gemini to identify furniture, materials and visible details.</p>
+        <p>
+          Send the bundled public sample to Gemini to identify furniture and finishes. Your chosen photo
+          stays local.
+        </p>
         <AITrial
+          feature="recognition"
           signIn={() => {
             window.location.href = '/?sign=in'
           }}

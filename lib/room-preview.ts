@@ -25,6 +25,7 @@ type PreviewEnvironment = Record<string, string | undefined>
 export function roomPreviewSettings(env: PreviewEnvironment = process.env): ImageSettings | null {
   const cloudflare = sampleGenerationSettings(env)
   if (cloudflare) return { ...cloudflare, provider: 'cloudflare' }
+  if (env.HOMEFIT_FREE_IMAGE_TRIAL === '1') return null
   const key = env.OPENAI_IMAGE_API_KEY?.trim()
   const model = env.OPENAI_IMAGE_MODEL?.trim() || 'gpt-image-2.6-flare'
   if (

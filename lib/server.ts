@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { accounts, seed } from './seed'
 import { delta } from './delta'
 import { roomPreviewSettings } from './room-preview'
+import { localShowcaseEnabled } from './site-mode'
 import { profile, view } from './actions'
 import { get, now, Problem, requireThat, State } from './types'
 
@@ -120,6 +121,7 @@ async function guest(workspace: string) {
   return { s, commit, rev }
 }
 export async function demoSignIn(which: string) {
+  requireThat(localShowcaseEnabled(), 'Demo profiles are no longer available.', 403)
   const jar = await cookies()
   const actor = get(
     accounts.map((a) => ({ ...a, id: a.key })),
@@ -139,7 +141,13 @@ export async function session() {
   const jar = await cookies()
   const actor = jar.get('hf_actor')?.value,
     workspace = jar.get('hf_workspace')?.value
-  if (actor && workspace && /^[a-f0-9]{64}$/.test(workspace) && accounts.some((x) => x.key === actor)) {
+  if (
+    localShowcaseEnabled() &&
+    actor &&
+    workspace &&
+    /^[a-f0-9]{64}$/.test(workspace) &&
+    accounts.some((x) => x.key === actor)
+  ) {
     const { s, commit, rev } = await guest(workspace)
     requireThat(rev, 'Your demo session has expired.', 401)
     const me = get(s.profiles, actor)
