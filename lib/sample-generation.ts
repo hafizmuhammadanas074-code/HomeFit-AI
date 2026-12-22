@@ -10,7 +10,7 @@ const maxBytes = 2_500_000
 
 export function sampleGenerationSettings(env: Record<string, string | undefined> = process.env) {
   const account = env.CLOUDFLARE_ACCOUNT_ID?.trim()
-  const key = env.CLOUDFLARE_WORKERS_AI_TOKEN?.trim()
+  const key = env.CLOUDFLARE_WORKERS_AI_TOKEN?.trim() || env.CLOUDFLARE_WORKER_AI_API?.trim()
   if (env.HOMEFIT_FREE_IMAGE_TRIAL !== '1' || !account || !/^[a-f0-9]{32}$/i.test(account) || !key)
     return null
   return { account, key }

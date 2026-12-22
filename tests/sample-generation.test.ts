@@ -39,3 +39,12 @@ test('Free sample generation sends fixed nonpersonal input, returns WebP, and hi
     globalThis.fetch = original
   }
 })
+
+test('The existing production secret name also activates the free provider without exposing its value', () => {
+  const env = { CLOUDFLARE_ACCOUNT_ID: 'b'.repeat(32), CLOUDFLARE_WORKER_AI_API: 'legacy-fixture' }
+  assert.equal(sampleGenerationSettings(env), null)
+  assert.deepEqual(sampleGenerationSettings({ ...env, HOMEFIT_FREE_IMAGE_TRIAL: '1' }), {
+    account: env.CLOUDFLARE_ACCOUNT_ID,
+    key: 'legacy-fixture',
+  })
+})
