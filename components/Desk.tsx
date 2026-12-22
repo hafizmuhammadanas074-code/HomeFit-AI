@@ -23,6 +23,7 @@ import {
   Check,
   ChevronRight,
   TriangleAlert,
+  Calculator,
 } from 'lucide-react'
 import { View, Role, Room, getPlan, dateText, pkr } from '@/lib/types'
 import { Brand, RoomArt, Empty, send, problem, Field } from './ui'
@@ -31,10 +32,12 @@ import { RoomEditor, Studio } from './Studio'
 import { Shop, Shopping } from './Shop'
 import { Jobs, RequestForm } from './Jobs'
 import { Admin } from './Admin'
+import { RenovationEstimate } from './RenovationEstimate'
 const menu = {
   dashboard: ['Dashboard', LayoutGrid],
   projects: ['My projects', FolderOpen],
   studio: ['Design studio', Sparkles],
+  estimate: ['Cost estimator', Calculator],
   shop: ['Catalogue', Armchair],
   shopping: ['Shopping list', ShoppingBag],
   jobs: ['Quotes & bookings', ClipboardList],
@@ -56,6 +59,7 @@ const navigation: Record<Role, Tab[]> = {
     'dashboard',
     'projects',
     'studio',
+    'estimate',
     'shop',
     'shopping',
     'jobs',
@@ -272,6 +276,28 @@ export default function Desk({ initial }: { initial: View }) {
                 </button>
               )}
             </div>
+            {role === 'customer' && ['dashboard', 'new', 'studio', 'shopping'].includes(tab) && (
+              <div className="hf-workspace-guide">
+                <b>
+                  {tab === 'dashboard'
+                    ? 'Start with one room'
+                    : tab === 'new'
+                      ? 'Step 1 · Describe your room'
+                      : tab === 'studio'
+                        ? 'Step 2 · Compare designs'
+                        : 'Step 3 · Plan what to buy'}
+                </b>
+                <p>
+                  {tab === 'dashboard'
+                    ? 'Create a project or open a saved room to compare three designs and costs.'
+                    : tab === 'new'
+                      ? 'Have your measurements and budget handy. You can add a photo later.'
+                      : tab === 'studio'
+                        ? 'Choose a plan that fits your budget, then save items or request a quote.'
+                        : 'Review your selected items or request a quote when you’re ready.'}
+                </p>
+              </div>
+            )}
             {role === 'worker' && (
               <div className="notice">
                 Provider application · {me.approval}.{' '}
@@ -311,6 +337,8 @@ export default function Desk({ initial }: { initial: View }) {
               <RoomEditor key={tab} add={tab === 'add'} />
             ) : tab === 'studio' ? (
               <Studio key={room?.id} />
+            ) : tab === 'estimate' ? (
+              <RenovationEstimate />
             ) : tab === 'shop' ? (
               <Shop key={room?.id} />
             ) : tab === 'shopping' ? (

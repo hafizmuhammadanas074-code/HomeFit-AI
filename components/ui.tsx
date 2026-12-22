@@ -74,7 +74,7 @@ export function ProductArt({ p }: { p: Product }) {
       {p.image < 0 && (
         <>
           <PackageOpen />
-          <small>{p.category} · placeholder</small>
+          <small>{p.category} · Illustration</small>
         </>
       )}
     </div>
@@ -92,25 +92,36 @@ export function Modal({
   wide?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
   useEffect(() => {
     const el = ref.current!
+    const previous = document.activeElement
+    if (previous instanceof HTMLElement && !el.contains(previous)) opener.current = previous
     el.showModal()
     return () => el.close()
   }, [])
+  function dismiss() {
+    ref.current?.close()
+    close()
+    if (opener.current?.isConnected) opener.current.focus({ preventScroll: true })
+  }
   return (
     <dialog
       ref={ref}
       className={wide ? 'wide' : ''}
-      onCancel={close}
+      onCancel={(event) => {
+        event.preventDefault()
+        dismiss()
+      }}
       aria-label={title}
       onClick={(e) => {
-        if (e.target === e.currentTarget) close()
+        if (e.target === e.currentTarget) dismiss()
       }}
     >
       <div className="inside">
         <div className="between">
           <h2>{title}</h2>
-          <button className="icon" onClick={close} aria-label="Close">
+          <button className="icon" onClick={dismiss} aria-label="Close">
             <X />
           </button>
         </div>

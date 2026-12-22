@@ -130,6 +130,7 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
     [msg, setMsg] = useState(''),
     [start, setStart] = useState(false)
   const idea = ideas[slide]
+  const selectedProduct = idea.points[spot]
   const {
     register,
     handleSubmit,
@@ -175,12 +176,21 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
     <>
       <header className="top bound">
         <Brand />
-        <nav className={menu ? 'open' : ''} onClick={() => setMenu(false)}>
-          <a className="current" href="#home">
+        <nav id="welcome-navigation" aria-label="Main navigation" className={menu ? 'open' : ''}>
+          {menu && (
+            <button className="link mobileNavSignIn" onClick={() => open('signin')}>
+              Sign in
+            </button>
+          )}
+          <a className="current" href="#home" onClick={() => setMenu(false)}>
             Home
           </a>
-          <a href="#how">How it works</a>
-          <a href="#ideas">Explore designs</a>
+          <a href="#how" onClick={() => setMenu(false)}>
+            How it works
+          </a>
+          <a href="#ideas" onClick={() => setMenu(false)}>
+            Explore designs
+          </a>
           <button onClick={() => open('demo')}>Try demo</button>
         </nav>
         <div className="row">
@@ -190,7 +200,13 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
           <button className="btn small" onClick={() => open('signup', true)}>
             Get started <ArrowUpRight size={17} />
           </button>
-          <button className="icon mobile" onClick={() => setMenu(!menu)} aria-label="Menu">
+          <button
+            className="icon mobile"
+            onClick={() => setMenu(!menu)}
+            aria-label={menu ? 'Close navigation' : 'Open navigation'}
+            aria-controls="welcome-navigation"
+            aria-expanded={menu}
+          >
             {menu ? <X /> : <Menu />}
           </button>
         </div>
@@ -199,67 +215,94 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
         <div className="bound hero">
           <div className="intro">
             <div className="kicker">
-              <Sparkles size={17} /> Personalised interior design
+              <Sparkles size={17} /> Interior planning in PKR
             </div>
             <h1>
-              A home that
+              Plan your room.
               <br />
-              <em>feels like you.</em>
+              <em>Make it yours.</em>
             </h1>
             <p>
-              Turn your room, style and budget into a personalised design plan, from furniture picks to
-              renovation quotes.
+              Enter your room size, style and budget. Compare three design options with itemised costs,
+              pick furniture that fits and request renovation quotes when you’re ready.
             </p>
             <div className="heroActions">
               <button className="btn" onClick={() => open('signup', true)}>
                 Start your home project <ArrowRight size={19} />
               </button>
-              <a href="#ideas">Explore designs</a>
+              <button className="heroDemo" onClick={() => open('demo')}>
+                Explore the demo <ArrowRight size={16} />
+              </button>
+            </div>
+            <div className="mobileQuickStart">
+              <p>See a sample room plan without creating an account.</p>
+              <ol aria-label="Plan a room in three steps">
+                <li>
+                  <span>1</span> Measure your room
+                </li>
+                <li>
+                  <span>2</span> Compare plans
+                </li>
+                <li>
+                  <span>3</span> Shop or get quotes
+                </li>
+              </ol>
             </div>
           </div>
-          <div className="showcase">
-            <RoomArt room={idea.room} key={slide} className="heroArt" />
-            {idea.points.map(([x, y, label, price], i) => (
-              <button
-                key={label}
-                aria-label={label}
-                aria-expanded={i === spot}
-                className="spot"
-                style={{ left: x + '%', top: y + '%' }}
-                onClick={() => setSpot(spot === i ? -1 : i)}
-              >
-                <Plus size={17} />
-                {spot === i && (
-                  <span
-                    style={{
-                      left: x > 65 ? 'auto' : -16,
-                      right: x > 65 ? -12 : 'auto',
-                      top: y < 40 ? 43 : 'auto',
-                      bottom: y < 40 ? 'auto' : 43,
-                    }}
-                  >
-                    {label}
-                    <small>Sample · {pkr(price)}</small>
+          <div className="showcaseFrame">
+            <div className="showcase">
+              <RoomArt room={idea.room} key={slide} className="heroArt" />
+              {idea.points.map(([x, y, label, price], i) => (
+                <button
+                  key={label}
+                  aria-label={label}
+                  aria-expanded={i === spot}
+                  className="spot"
+                  style={{ left: x + '%', top: y + '%' }}
+                  onClick={() => setSpot(spot === i ? -1 : i)}
+                >
+                  <Plus size={17} />
+                  {spot === i && (
+                    <span
+                      style={{
+                        left: x > 65 ? 'auto' : -16,
+                        right: x > 65 ? -12 : 'auto',
+                        top: y < 40 ? 43 : 'auto',
+                        bottom: y < 40 ? 'auto' : 43,
+                      }}
+                    >
+                      {label}
+                      <small>Estimated · {pkr(price)}</small>
+                    </span>
+                  )}
+                </button>
+              ))}
+              <div className="caption">
+                <button onClick={() => setGallery(slide)}>
+                  <span>
+                    {idea.room} <span> / </span> 0{slide + 1}
                   </span>
-                )}
-              </button>
-            ))}
-            <div className="caption">
-              <button onClick={() => setGallery(slide)}>
-                <span>
-                  {idea.room} <span> / </span> 0{slide + 1}
-                </span>
-                <strong>{idea.name}</strong>
-              </button>
-              <div className="row">
-                <button aria-label="Previous design" onClick={() => turn(-1)}>
-                  <ArrowLeft />
+                  <strong>{idea.name}</strong>
                 </button>
-                <button aria-label="Next design" onClick={() => turn(1)}>
-                  <ArrowRight />
-                </button>
+                <div className="row">
+                  <button aria-label="Previous design" onClick={() => turn(-1)}>
+                    <ArrowLeft />
+                  </button>
+                  <button aria-label="Next design" onClick={() => turn(1)}>
+                    <ArrowRight />
+                  </button>
+                </div>
               </div>
             </div>
+            <p className="showcaseGuide" aria-live="polite">
+              {selectedProduct ? (
+                <>
+                  <b>{selectedProduct[2]}</b> · Est. {pkr(selectedProduct[3])}
+                </>
+              ) : (
+                'Explore the room: tap a + to see an item and its estimated price.'
+              )}
+            </p>
           </div>
         </div>
         <section id="ideas" className="bound gallery">
@@ -355,8 +398,8 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
           {mode === 'demo' ? (
             <>
               <p>
-                These sample profiles share one workspace in this browser. Switch profiles to follow a
-                quote. Use fictional details only.
+                Pick a customer to open a room plan without an account. Switch to a worker or admin to
+                follow a quote. Demo profiles share this browser’s workspace; use fictional details only.
               </p>
               <div className="stack tight">
                 {demoPeople.map(([name, role], i) => {

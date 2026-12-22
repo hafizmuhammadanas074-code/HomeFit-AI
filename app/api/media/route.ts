@@ -37,9 +37,11 @@ export async function POST(req: Request) {
     requireThat(me.id === data.get('actor'))
     if (type === 'Analyse') {
       requireThat(!c.demo && me.role === 'customer')
+      requireThat(data.get('consent') === '1', 'Confirm before sending a room photo for analysis.', 400)
       const m = get(s.media, key)
       requireThat(m.owner === me.id && m.kind === 'Room')
       const r = get(s.rooms, m.room)
+      requireThat(r.owner === me.id)
       r.analysis = await analyse(await image(c, m), r)
     } else {
       const m: Media = { id: id(), owner: me.id, at: now(), kind: 'Room', path: '' }

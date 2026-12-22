@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useContext, FormEvent, ReactNode } from 'react'
+import { createContext, useContext, useState, FormEvent, ReactNode } from 'react'
 import { Room, View } from '@/lib/types'
 import { dataOf } from './ui'
 type Workspace = {
@@ -66,7 +66,9 @@ export function Upload({ kind, record }: { kind: string; record: string }) {
   )
 }
 export function Photos({ record }: { record: string }) {
-  const { v, run } = useSpace()
+  const { v, run, busy } = useSpace()
+  const [confirm, setConfirm] = useState<string | null>(null)
+  const provider = v.visionProvider === 'gemini' ? 'Google Gemini' : 'Groq'
   return (
     <div className="row photos">
       {v.db.media
@@ -83,18 +85,40 @@ export function Photos({ record }: { record: string }) {
             </a>
             <small>{m.kind} photo</small>
             {v.vision && m.kind === 'Room' && m.owner === v.me.id && (
-              <button
-                className="link"
-                onClick={() => {
-                  const d = new FormData()
-                  d.set('kind', 'Analyse')
-                  d.set('actor', v.me.id)
-                  d.set('key', m.id)
-                  void run(d, 'Visible features saved')
-                }}
-              >
-                Send to Groq vision
-              </button>
+              <div>
+                <button
+                  className="link"
+                  type="button"
+                  aria-expanded={confirm === m.id}
+                  onClick={() => setConfirm(confirm === m.id ? null : m.id)}
+                >
+                  Analyse this photo
+                </button>
+                {confirm === m.id && (
+                  <div className="notice">
+                    <p>
+                      Send this photo to {provider} to suggest visible room features. Avoid photos with
+                      faces or personal details.
+                    </p>
+                    <button
+                      className="btn small"
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        const d = new FormData()
+                        d.set('kind', 'Analyse')
+                        d.set('actor', v.me.id)
+                        d.set('key', m.id)
+                        d.set('consent', '1')
+                        setConfirm(null)
+                        void run(d, 'Room observations saved')
+                      }}
+                    >
+                      Send photo for analysis
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         ))}

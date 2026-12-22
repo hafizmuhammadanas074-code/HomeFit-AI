@@ -299,6 +299,8 @@ export type View = {
   ml: boolean
   groq: boolean
   vision: boolean
+  redesign?: boolean
+  visionProvider?: 'groq' | 'gemini' | null
 }
 export const pkr = (amount: number) => 'PKR ' + Math.round(amount).toLocaleString('en-US')
 export const id = () => crypto.randomUUID()

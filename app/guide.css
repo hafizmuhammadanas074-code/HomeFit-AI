@@ -1,0 +1,227 @@
+.heroDemo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.showcaseFrame {
+  min-width: 0;
+}
+.mobileQuickStart,
+.showcaseGuide,
+.top nav .mobileNavSignIn,
+.hf-workspace-guide {
+  display: none;
+}
+.hf-preview-form {
+  display: grid;
+  gap: 12px;
+  margin: 15px 0;
+}
+.hf-preview-form label {
+  min-width: 0;
+}
+.hf-preview-form > .btn {
+  justify-self: start;
+}
+.hf-preview-form .hf-photo-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.45;
+}
+.hf-photo-consent input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+.hf-photo-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 12px;
+}
+.hf-photo-comparison figure {
+  margin: 0;
+  min-width: 0;
+}
+.hf-photo-comparison img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: contain;
+  background: var(--wash);
+  border-radius: 10px;
+}
+.hf-estimate fieldset {
+  border: 1px solid var(--line);
+  min-width: 0;
+  padding: 14px;
+  border-radius: 10px;
+}
+.hf-estimate legend {
+  padding-inline: 5px;
+}
+@media (max-width: 730px) {
+  .intro {
+    padding-block: 24px 18px;
+  }
+  .intro h1 {
+    font-size: clamp(42px, 10.5vw, 70px);
+  }
+  .intro > p {
+    margin-bottom: 17px;
+  }
+  .heroActions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .heroActions .btn,
+  .heroDemo {
+    justify-content: center;
+    min-height: 48px;
+    width: 100%;
+    padding-inline: 10px;
+    text-align: center;
+  }
+  .heroDemo {
+    border: 1px solid #bdc9b9;
+    border-radius: 40px;
+    text-decoration: none;
+  }
+  .heroActions svg {
+    display: none;
+  }
+  .mobileQuickStart {
+    display: block;
+    margin-top: 10px;
+  }
+  .mobileQuickStart p {
+    margin: 0 0 12px;
+    font-size: 13px;
+  }
+  .mobileQuickStart ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--wash);
+    border: 1px solid #dee6d9;
+    border-radius: 12px;
+  }
+  .mobileQuickStart li {
+    padding: 9px 5px;
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 630;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .mobileQuickStart li span {
+    display: inline-grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    margin-right: 2px;
+    border-radius: 50%;
+    color: white;
+    background: var(--green);
+    font-size: 11px;
+  }
+  .top .icon,
+  .top .btn,
+  .workspace header .icon,
+  .workspace header .avatar,
+  .content .heading .btn {
+    min-height: 44px;
+  }
+  .top .icon,
+  .workspace header .icon,
+  .workspace header .avatar {
+    width: 44px;
+  }
+  .top nav.open {
+    gap: 3px;
+    padding: 12px 16px;
+    align-items: stretch;
+  }
+  .top nav.open > * {
+    padding: 9px 5px;
+    min-height: 44px;
+    text-align: left;
+  }
+  .top nav .current:after {
+    display: none;
+  }
+  .spot {
+    width: 40px;
+    height: 40px;
+    box-shadow:
+      0 0 0 3px #ffffff50,
+      0 1px 16px #362b2336;
+  }
+  .spot > span {
+    display: none;
+  }
+  .caption .row button {
+    width: 44px;
+    height: 44px;
+    background: #151e1770;
+  }
+  .showcaseGuide {
+    display: block;
+    min-height: 40px;
+    margin: 5px 0 0;
+    padding: 7px 2px 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .gallery {
+    padding-top: 30px;
+  }
+  .hf-workspace-guide {
+    display: block;
+    margin-bottom: 16px;
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .hf-workspace-guide p {
+    margin: 3px 0 0;
+    font-size: 14px;
+  }
+  .hf-generate {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .hf-generate .btn {
+    justify-content: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 465px) {
+  .top .signin {
+    display: none;
+  }
+  .top nav .mobileNavSignIn {
+    display: flex;
+  }
+  .hf-photo-comparison {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hf-estimate .line {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+}

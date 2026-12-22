@@ -90,11 +90,12 @@ No environment files are shipped. For a fresh local hosted configuration create 
 | HOMEFIT_SERVER_KEY | Secret server value matching the new private digest |
 | GROQ_API_KEY | Optional server-only key for text planning on real accounts |
 | GROQ_MODEL | Optional JSON-capable Groq chat model. The code defaults to openai/gpt-oss-20b |
-| VISION_API_KEY | Optional server-only key for a Groq multimodal chat model |
+| VISION_PROVIDER | Optional: `groq` (default) or `gemini` for room photo analysis |
+| VISION_API_KEY | Optional, server-only key for the selected vision provider |
 | VISION_MODEL | Explicit image-capable model used together with the vision key |
 | RULES_ONLY | Set to 1 to use deterministic catalogue scoring in place of the exported model |
 
-Set all three database values together for a hosted project. Vercel requires the database configuration for a working workspace. The plain local demo requires none. The text provider is optional. Demo profiles always use the deterministic design planner. Real users with a configured Groq key get validated design guidance and product suggestions. Missing keys, malformed responses, unknown product IDs and provider failures lead to a labelled fallback. Vision requires both vision variables and an explicit photo request. This version includes no image redesign provider. Gallery photos are illustrative, separate from customer uploads.
+Set all three database values together for a hosted project. Vercel requires the database configuration for a working workspace. The plain local demo requires none. The text provider is optional. Demo profiles always use the deterministic design planner. Real users with a configured Groq key get validated design guidance and product suggestions. Missing keys, malformed responses, unknown product IDs and provider failures lead to a labelled fallback. Photo analysis requires the vision key and model plus consent for the selected photo. Set `VISION_PROVIDER=gemini` for a Gemini model; leave unset for a Groq vision model. Gallery images are illustrative and separate from customer uploads.
 
 ## Tests and build
 
@@ -138,4 +139,4 @@ GitHub holds the application source and reviewed migrations. Vercel deploys the 
 - The rules planner responds to common changes in lighting, cost, storage, colour, style, wood finishes and exclusions. Other wording may leave the proposal unchanged. Untested live integrations include email confirmation, real Groq responses and vision.
 - The planner applies footprint and area checks without a surveyed floor plan. Verify doors, clearances, quantities, services and all estimates on site. Illustrative prices and stock are not vendor commitments.
 - The interface polls while visible and offers manual refresh. If an update conflicts, refresh before retrying. A new browser profile starts a fresh demo. Hosted errors often indicate a missing matching digest, a missing schema or an unconfigured environment.
-- The demo only simulates payments. It has no payment gateway, WhatsApp, SMS or image generation. For wider use add distributed rate limits, pagination, stronger file lifecycle management and live-provider integration tests.
+- The demo only simulates payments and does not send photos to external providers. There is no payment gateway, WhatsApp or SMS. For wider use add distributed rate limits, pagination, stronger file lifecycle management and live-provider integration tests.

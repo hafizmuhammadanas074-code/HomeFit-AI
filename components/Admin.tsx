@@ -281,7 +281,7 @@ function ProductEditor({ product: p, close }: { product?: Product; close: () => 
           Sample image
           <select name="image" defaultValue={p?.image ?? -1}>
             {[
-              'Placeholder',
+              'No product photo',
               'Linen sofa',
               'Green sofa',
               'Coffee table',

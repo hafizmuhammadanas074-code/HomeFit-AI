@@ -3,6 +3,7 @@ import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource-variable/newsreader/wght.css'
 import '@fontsource-variable/newsreader/wght-italic.css'
 import './style.css'
+import './guide.css'
 export const metadata: Metadata = {
   title: 'HomeFit AI · Personalised interiors',
   description: 'Plan your rooms, explore furnishings, and coordinate renovation work in one place.',

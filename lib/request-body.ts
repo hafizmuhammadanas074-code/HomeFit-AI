@@ -1,6 +1,6 @@
 import { Problem } from './types'
 
-export async function boundedBytes(req: Request, limit: number) {
+export async function boundedBytes(req: Pick<Request, 'body'>, limit: number) {
   if (!req.body) throw new Problem('Request body is missing.', 400)
   const reader = req.body.getReader()
   const pieces: Uint8Array[] = []

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { propose } from './ai'
+import { propose, visionProvider } from './ai'
 import { rank, extract, modelEnabled } from './planner'
 import {
   allowance,
@@ -99,7 +99,8 @@ export function view(s: State, me: Person, demo: boolean): View {
     ranking,
     ml: modelEnabled(),
     groq: !demo && !!process.env.GROQ_API_KEY,
-    vision: !demo && !!process.env.VISION_API_KEY && !!process.env.VISION_MODEL,
+    vision: !demo && me.role === 'customer' && !!visionProvider(),
+    visionProvider: !demo && me.role === 'customer' ? visionProvider() : null,
   }
 }
 function notify(s: State, owner: string, body: string) {

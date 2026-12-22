@@ -25,6 +25,7 @@ import {
 } from '@/lib/types'
 import { Field, ProductArt, Swatches } from './ui'
 import { Form, Photos, Upload, useSpace } from './context'
+import { RoomRedesign } from './RoomRedesign'
 export function RoomEditor({ add }: { add: boolean }) {
   const {
     room,
@@ -207,17 +208,17 @@ export function Studio() {
   const cap = allowance(db, project, r)
   const photos = db.media.filter((m) => m.room === r.id)
   return (
-    <div className="stack">
+    <div className="stack hf-studio">
       <article className="panel stack tight">
         <div className="between">
           <h2>{r.type}</h2>
-          <span className="pill">{v.groq ? 'Groq enabled' : 'Rules planner · no live AI'}</span>
+          <span className="pill">{v.groq ? 'AI-assisted planner' : 'Room planner'}</span>
         </div>
         <b>
           {r.length} × {r.width}
           {r.height ? ' × ' + r.height : ''} {r.unit} · {r.style} · {project.scope}
         </b>
-        <p>{r.brief || r.use || 'Plan this room using my chosen style.'}</p>
+        {(r.brief || r.use) && <p>{r.brief || r.use}</p>}
         <div className="row">
           {[...r.needs, r.colours, r.materials].filter(Boolean).map((n, i) => (
             <span className="pill neutral" key={i}>
@@ -278,19 +279,22 @@ export function Studio() {
           <p>
             {r.analysis ||
               (!v.vision
-                ? 'Vision is off. Include visible features in your brief.'
-                : 'Choose a photo above to request observations.')}
+                ? 'Include windows, doors and fixed features in your room brief.'
+                : 'You can choose a photo to add observations about the room.')}
           </p>
-          <small>
-            Image redesign is not configured. The studio provides a palette, layout notes and product
-            ideas. Sample imagery is inspiration only.
-          </small>
         </details>
-        <div className="between mt-2">
+        {v.redesign && (
+          <RoomRedesign
+            actor={v.me.id}
+            room={r.id}
+            photos={photos.filter((m) => m.kind === 'Room' && m.owner === v.me.id)}
+          />
+        )}
+        <div className="between mt-2 hf-generate">
           <small>
             {v.groq
               ? 'Generation sends design details to Groq.'
-              : 'No external AI calls. Your room details drive the rules planner.'}
+              : 'Compare a budget-friendly, balanced and premium plan. No photo is required.'}
           </small>
           <button
             className="btn"
