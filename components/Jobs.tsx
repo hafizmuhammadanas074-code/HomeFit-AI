@@ -90,12 +90,7 @@ export function RequestForm() {
       {mode !== 'Service' && !items.length && (
         <p className="warn">This collection is empty. Choose another or request a service only.</p>
       )}
-      <Field
-        name="notes"
-        type="textarea"
-        label="Requirements for your provider"
-        placeholder="Describe the requested work. Omit private contact or payment details."
-      />
+      <Field name="notes" type="textarea" label="Requirements for your provider" />
       {photo && (
         <label className="row">
           <input type="checkbox" name="share" />
@@ -348,13 +343,7 @@ function Ticket({ j }: { j: Job }) {
             if (await run({ type: 'update', job: j.id, body: d.body }, 'Update posted')) f.reset()
           }}
         >
-          <input
-            aria-label="Progress note"
-            name="body"
-            placeholder="Add an update for everyone on this job"
-            required
-            maxLength={1000}
-          />
+          <input aria-label="Progress note" name="body" required maxLength={1000} />
           <button className="btn small ghost">Post update</button>
         </Form>
       )}

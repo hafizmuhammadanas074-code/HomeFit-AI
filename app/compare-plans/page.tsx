@@ -3,7 +3,6 @@ import { ArrowRight } from 'lucide-react'
 import { Brand, RoomArt, Swatches } from '@/components/ui'
 import { seed } from '@/lib/seed'
 import { getPlan, pkr } from '@/lib/types'
-import metrics from '@/ml/evaluation.json'
 import styles from './comparison.module.css'
 
 export const metadata: Metadata = {
@@ -12,7 +11,6 @@ export const metadata: Metadata = {
 }
 
 const example = seed()
-const percent = (value: number) => (100 * value).toFixed(1) + '%'
 const samples = example.rooms.map((room) => {
   const plan = getPlan(example, room)
   if (!plan) throw new Error('A sample plan is required for each example room.')
@@ -32,8 +30,8 @@ export default function ComparePlans() {
         <span className="kicker">Two example homes · Balanced tier</span>
         <h1>Same planner. Two different rooms.</h1>
         <p>
-          Compare the inputs, recommendations and costs. These fictional rooms use the same HomeFit
-          planner as the demo, with no external AI calls.
+          Compare the inputs, recommendations and costs. The two examples show how room size, budget and
+          household needs change the plan.
         </p>
       </header>
       <div className={styles.grid}>
@@ -96,22 +94,6 @@ export default function ComparePlans() {
       <p className={styles.disclaimer}>
         Prices are illustrative. Confirm measurements and costs before buying.
       </p>
-      <details className={styles.model}>
-        <summary>How the recommendation model was evaluated</summary>
-        <p>
-          HomeFit trained a logistic-regression model on {metrics.train.toLocaleString('en-US')}{' '}
-          synthetic preference examples. On {metrics.test.toLocaleString('en-US')} held-out synthetic
-          examples, it classified {percent(metrics.accuracy)} correctly, versus{' '}
-          {percent(metrics.majority_baseline)} for always predicting the majority label.
-        </p>
-        <p>
-          These are simulated preferences, not customer outcomes. The app separately checks room fit,
-          stock and budget; the model score does not override those checks for these Balanced plans.
-        </p>
-        <a className="link" href="https://github.com/hafizmuhammadanas074-code/HomeFit-AI/tree/main/ml">
-          Read the training source and results
-        </a>
-      </details>
       <p>
         <a className="btn" href="/image-generation">
           Open Image Generation <ArrowRight size={17} />

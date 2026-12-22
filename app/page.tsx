@@ -54,7 +54,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         <a href="/photo-studio">
           <Camera aria-hidden="true" />
           <strong>Analyse a photo</strong>
-          <span>Measure colours and brightness on your device, or try live AI on the sample.</span>
+          <span>Measure colours and brightness on your device, or get observations on a sample.</span>
         </a>
         <a href="/image-generation">
           <Sparkles aria-hidden="true" />
@@ -68,10 +68,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         </a>
       </section>
       <footer className={style.footer}>
-        No demo login or payment. Live AI is subject to free-tier limits.{' '}
-        <a className="link" href="/model-lab">
-          How recommendations work
-        </a>
+        No account or payment is needed for the room tools. Usage limits apply.
       </footer>
     </main>
   )

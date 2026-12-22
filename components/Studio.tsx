@@ -95,7 +95,7 @@ export function RoomEditor({ add }: { add: boolean }) {
           <details>
             <summary>More project details</summary>
             <div className="split">
-              <Field label="Project name" name="name" placeholder="e.g. My Lahore apartment" />
+              <Field label="Project name" name="name" />
               <Field
                 label="Property type"
                 name="property"
@@ -149,30 +149,15 @@ export function RoomEditor({ add }: { add: boolean }) {
         </div>
         <details>
           <summary>More room options</summary>
-          <Field
-            label="Room allocation (PKR)"
-            name="budget"
-            min={1}
-            type="number"
-            placeholder="Use remaining project budget"
-            max={100000000}
-          />
+          <Field label="Room allocation (PKR)" name="budget" min={1} type="number" max={100000000} />
           <div className="split">
-            <Field
-              label="Condition & existing features"
-              name="condition"
-              placeholder="Worn paint, large window"
-            />
-            <Field label="Intended use" name="use" placeholder="Work, study or gathering" />
+            <Field label="Condition & existing features" name="condition" />
+            <Field label="Intended use" name="use" />
             <Field label="Preferred style" name="style" options={styles} def={idea.style} />
-            <Field label="Colours" name="colours" placeholder="Sage green, soft cream" />
-            <Field
-              name="materials"
-              label="Materials & finishes"
-              placeholder="Oak, linen and matte brass"
-            />
-            <Field name="keep" label="Items to keep" placeholder="Existing desk" />
-            <Field name="remove" label="Items to remove or exclude" placeholder="TV unit" />
+            <Field label="Colours" name="colours" />
+            <Field name="materials" label="Materials & finishes" />
+            <Field name="keep" label="Items to keep" />
+            <Field name="remove" label="Items to remove or exclude" />
           </div>
           <div>
             <b>Household needs</b>
@@ -186,12 +171,7 @@ export function RoomEditor({ add }: { add: boolean }) {
             </div>
           </div>
         </details>
-        <Field
-          type="textarea"
-          name="brief"
-          label="Describe your ideal room"
-          placeholder="I want a brighter space with wooden finishes and more storage. Tell us what to add or replace."
-        />
+        <Field type="textarea" name="brief" label="Describe your ideal room" />
         <div className="between">
           <small>Use actual measurements. You can add a photo after saving.</small>
           <button className="btn">
@@ -217,31 +197,12 @@ export function Studio() {
       <article className="panel stack tight">
         <div className="between">
           <h2>{r.type}</h2>
-          <span className="pill">{v.groq ? 'Groq-assisted planner' : 'Rules-based planner'}</span>
         </div>
         <b>
           {r.length} × {r.width}
           {r.height ? ' × ' + r.height : ''} {r.unit} · {r.style} · {project.scope}
         </b>
         {(r.brief || r.use) && <p>{r.brief || r.use}</p>}
-        <ul role="list" className="hf-studio-engines" aria-label="What powers this studio">
-          <li>
-            <strong>Plan:</strong>{' '}
-            {v.groq
-              ? 'Groq suggestions with checked estimates'
-              : 'Built-in rules, no language model calls'}
-          </li>
-          <li>
-            <strong>Furniture:</strong>{' '}
-            {v.ml ? 'Trained ranking model with room-fit checks' : 'Room-fit and matching rules'}
-          </li>
-          <li>
-            <strong>Photos:</strong>{' '}
-            {v.vision
-              ? 'Optional ' + (v.visionProvider === 'gemini' ? 'Gemini' : 'Groq') + ' analysis'
-              : 'Try the public Gemini sample'}
-          </li>
-        </ul>
         <div className="row">
           {[...r.needs, r.colours, r.materials].filter(Boolean).map((n, i) => (
             <span className="pill neutral" key={i}>
@@ -383,9 +344,7 @@ export function Studio() {
           <section className="panel stack" key={active.id}>
             <div className="between">
               <div>
-                <div className="kicker">
-                  {active.tier} · {active.source}
-                </div>
+                <div className="kicker">{active.tier}</div>
                 <h2 className="mt-3">
                   {active.brief.style} {r.type.toLowerCase()}
                 </h2>
@@ -434,12 +393,7 @@ export function Studio() {
               <h3>
                 <Sparkles size={20} /> Refine this plan
               </h3>
-              <p>
-                Try changing light, storage, finishes, style, exclusions or cost.{' '}
-                {v.groq
-                  ? 'Groq can interpret more requests.'
-                  : 'In rules mode, other changes may leave the design unchanged.'}
-              </p>
+              <p>Try changing the light, storage, finishes, style, list of items or budget.</p>
               <div className="row">
                 {[
                   'Make it brighter',
@@ -474,7 +428,6 @@ export function Studio() {
                   required
                   maxLength={1000}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Make it brighter and reduce the cost by 15%"
                 />
                 <button className="btn" disabled={busy}>
                   Revise <Send size={16} />

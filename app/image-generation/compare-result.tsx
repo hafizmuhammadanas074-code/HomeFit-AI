@@ -8,7 +8,7 @@ export function CompareResult({ original, edited }: { original: string; edited: 
   const slider = useId()
   return (
     <details className={styles.compareBox}>
-      <summary>Drag to compare original and AI edit</summary>
+      <summary>Compare original and edited image</summary>
       <div className={styles.compareFrame} aria-hidden="true">
         <img src={original} alt="" />
         <img
@@ -19,17 +19,17 @@ export function CompareResult({ original, edited }: { original: string; edited: 
         />
         {split > 0 && split < 100 && <span style={{ left: split + '%' }} />}
       </div>
-      <label htmlFor={slider}>AI edit coverage</label>
+      <label htmlFor={slider}>Edited image coverage</label>
       <input
         id={slider}
         type="range"
         min={0}
         max={100}
         value={split}
-        aria-valuetext={split + '% AI edit'}
+        aria-valuetext={split + '% edited image'}
         onChange={(e) => setSplit(e.currentTarget.valueAsNumber)}
       />
-      <small>Left: AI edit. Right: original. The AI can change apparent scale and details.</small>
+      <small>Left: edited image. Right: original. The edit can change apparent scale and details.</small>
     </details>
   )
 }

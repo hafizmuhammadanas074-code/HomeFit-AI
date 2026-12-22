@@ -167,7 +167,7 @@ export function PhotoStudio() {
         </section>
         <section className={common.card} aria-labelledby="pixels-heading">
           <div className={common.details}>
-            <p className="kicker">On-device analysis · no AI provider</p>
+            <p className="kicker">On-device analysis</p>
             <h2 id="pixels-heading">What the pixels show</h2>
             <div role="status">
               {failed ? (
@@ -198,7 +198,7 @@ export function PhotoStudio() {
         </section>
       </div>
       <section className={styles.gemini} aria-labelledby="gemini-heading">
-        <h2 id="gemini-heading">What Gemini recognises</h2>
+        <h2 id="gemini-heading">Sample room observations</h2>
         <p>
           Send the bundled public sample to Gemini to identify furniture and finishes. Your chosen photo
           stays local.

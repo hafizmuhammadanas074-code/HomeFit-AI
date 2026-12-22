@@ -45,7 +45,7 @@ export function DesignAdvice({
   return (
     <details className="panel stack">
       <summary>
-        <Sparkles size={17} aria-hidden="true" /> Ask Gemini about this room
+        <Sparkles size={17} aria-hidden="true" /> Get design advice
       </summary>
       <form className="stack" onSubmit={run}>
         <label>
@@ -55,25 +55,24 @@ export function DesignAdvice({
             minLength={3}
             maxLength={240}
             required
-            placeholder="How can I add storage without crowding the room?"
             onChange={(e) => setQuestion(e.target.value)}
             disabled={busy}
           />
         </label>
         <small>
           Asking sends your question, basic room measurements, style and selected product names to
-          Gemini. No photos or account details are sent. Don’t include private details. This uses the
-          same daily allowance as photo analysis.
+          Gemini. No photos or account details are sent. Don’t include private details; Google may use
+          free-tier inputs to improve its products. This uses the same daily allowance as photo analysis.
         </small>
         <button className="btn small" disabled={busy}>
-          {busy ? 'Asking Gemini…' : 'Send question to Gemini'}
+          {busy ? 'Getting advice…' : 'Get a suggestion'}
         </button>
       </form>
       {error && <p role="alert">{error}</p>}
       {answer && (
         <div className="notice" aria-live="polite">
           <p>
-            <strong>Gemini suggestion:</strong> {answer.answer}
+            <strong>Suggestion:</strong> {answer.answer}
           </p>
           <p>Your plan hasn’t changed.</p>
           {onUseRevision && (

@@ -156,12 +156,7 @@ export function QuickImage() {
             </summary>
             <label>
               Find a product
-              <input
-                type="search"
-                placeholder="Try sofa, wood or lighting"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
             </label>
             <div
               className={style.productList}
@@ -274,7 +269,7 @@ export function QuickImage() {
           <Sparkles size={18} aria-hidden="true" />{' '}
           {busy ? 'Creating image…' : editing ? 'Edit photo' : 'Generate room image'}
         </button>
-        {busy && <p role="status">Cloudflare is working on it. This can take a moment.</p>}
+        {busy && <p role="status">Creating your image. This can take a moment.</p>}
         {state && (!state.ready || !state.remaining) && !busy && (
           <p role="status">
             {!state.ready
@@ -321,11 +316,8 @@ export function QuickImage() {
               </figure>
             )}
             <figure>
-              <img
-                src={result.url}
-                alt={result.edited ? 'AI-edited room' : 'AI-generated room concept'}
-              />
-              <figcaption>{result.edited ? 'AI edit' : 'Generated room'}</figcaption>
+              <img src={result.url} alt={result.edited ? 'Edited room' : 'Generated room concept'} />
+              <figcaption>{result.edited ? 'Edited room' : 'Generated room'}</figcaption>
             </figure>
             <a className="link" href={result.url} download="homefit-room.webp">
               Download image

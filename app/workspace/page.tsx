@@ -55,10 +55,7 @@ export default async function Page({
           <div className={styles.details}>
             <Sparkles aria-hidden="true" />
             <h2>Design</h2>
-            <p>
-              Get three priced plans, revise one without losing the others, and ask Gemini for optional
-              design advice.
-            </p>
+            <p>Get three priced plans, keep earlier versions, and ask for optional design advice.</p>
             <a className="link" href="/compare-plans">
               Compare two example plans
             </a>

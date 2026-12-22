@@ -102,11 +102,11 @@ export function AITrial({
       className={profile ? 'panel stack' : 'bound panel stack hf-ai-trial'}
     >
       <div className="kicker">
-        <Sparkles size={16} /> {profile ? 'AI usage' : 'No account needed'}
+        <Sparkles size={16} /> {profile ? 'Usage' : 'No account needed'}
       </div>
       <h3>
         {profile
-          ? 'Your AI allowances'
+          ? 'Your usage limits'
           : feature === 'generation'
             ? 'Free generation trial'
             : 'Try HomeFit’s room tools'}
@@ -164,15 +164,15 @@ export function AITrial({
                         disabled={!!busy || !hasQuota(status.quota?.recognition)}
                         onClick={() => void run('recognition')}
                       >
-                        {busy === 'recognition' ? 'Analysing…' : 'Send sample to Gemini'}
+                        {busy === 'recognition' ? 'Analysing…' : 'Analyse sample'}
                       </button>
                     </div>
                   )}
                   {visible.includes('generation') && status.enabled.generation && (
                     <div className="stack">
                       <p>
-                        Generate a room from a preset description, or send our bundled photo for an AI
-                        edit. These share one guest image try; no personal data is sent.
+                        Generate a room from a preset description, or send our bundled photo for an edit.
+                        These share one guest image try; no personal data is sent.
                       </p>
                       <button
                         type="button"
@@ -188,7 +188,7 @@ export function AITrial({
                         disabled={!!busy || !hasQuota(status.quota?.generation)}
                         onClick={() => void run('generation', 'edit')}
                       >
-                        {busy === 'edit' ? 'Editing…' : 'AI edit the sample photo'}
+                        {busy === 'edit' ? 'Editing…' : 'Edit the sample photo'}
                       </button>
                     </div>
                   )}
@@ -234,7 +234,7 @@ export function AITrial({
           )}
           {observations && (
             <p className="notice" role="status">
-              <strong>Gemini observations:</strong> {observations}
+              <strong>Room observations:</strong> {observations}
             </p>
           )}
           {image && (
@@ -249,13 +249,11 @@ export function AITrial({
                 <img
                   src={image.url}
                   alt={
-                    image.mode === 'edit'
-                      ? 'AI-edited sample room'
-                      : 'Generated sample living-room concept'
+                    image.mode === 'edit' ? 'Edited sample room' : 'Generated sample living-room concept'
                   }
                 />
                 <figcaption>
-                  {image.mode === 'edit' ? 'AI-edited sample room' : 'Generated sample room'}
+                  {image.mode === 'edit' ? 'Edited sample room' : 'Generated sample room'}
                 </figcaption>
               </figure>
               <a className="link" href={image.url} download="homefit-sample.webp">

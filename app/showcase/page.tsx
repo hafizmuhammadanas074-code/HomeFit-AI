@@ -35,20 +35,19 @@ export default function Page() {
       </header>
       <DemoRoles profiles={profiles} />
       <section className={styles.model} aria-labelledby="live-tools">
-        <h2 id="live-tools">Show the AI tools</h2>
+        <h2 id="live-tools">Show the room tools</h2>
         <ul>
           <li>
             <a className="link" href="/photo-studio#ai-trial">
               Photo Studio
             </a>
-            : run one live Gemini analysis of the bundled room photo.
+            : get observations on the bundled room photo.
           </li>
           <li>
             <a className="link" href="/image-generation#ai-trial">
               Image Generation
             </a>
-            : generate a new sample room or edit the supplied photo with Cloudflare. Both share one guest
-            image try.
+            : generate a new sample room or edit the supplied photo. Both share one guest image try.
           </li>
           <li>
             <a className="link" href="/model-lab">

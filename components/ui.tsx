@@ -139,7 +139,6 @@ export function Field({
   max,
   step,
   required = false,
-  placeholder,
   options,
   help,
 }: {
@@ -151,7 +150,6 @@ export function Field({
   max?: number
   step?: string
   required?: boolean
-  placeholder?: string
   options?: readonly string[]
   help?: string
 }) {
@@ -167,7 +165,7 @@ export function Field({
           ))}
         </select>
       ) : type === 'textarea' ? (
-        <textarea {...props} maxLength={1300} placeholder={placeholder} />
+        <textarea {...props} maxLength={1300} />
       ) : (
         <input
           {...props}
@@ -176,7 +174,6 @@ export function Field({
           max={max}
           step={step}
           maxLength={type === 'password' ? 128 : 100}
-          placeholder={placeholder}
         />
       )}
       {help && <small>{help}</small>}

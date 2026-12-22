@@ -35,7 +35,6 @@ test('Home shows the three studio entry points and opens the demo Design Studio 
     .getByRole('button', { name: /Amina Khan/ })
     .click()
   await expect(page).toHaveURL(/#studio$/)
-  await expect(page.getByRole('list', { name: 'What powers this studio' })).toContainText(
-    'no language model calls'
-  )
+  await expect(page.getByRole('heading', { name: 'Design studio', exact: true })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'What powers this studio' })).toHaveCount(0)
 })

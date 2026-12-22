@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('Compare two demo plans without signing in, including mobile and model evidence', async ({
-  page,
-}) => {
+test('Compare two example plans without signing in, including mobile layout', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: /Compare two example plans/ }).click()
   await expect(page).toHaveURL(/compare-plans$/)
@@ -14,8 +12,7 @@ test('Compare two demo plans without signing in, including mobile and model evid
   await expect(cards.nth(1)).toContainText('Pet friendly')
   expect(await cards.nth(1).getByText('Balanced estimate').count()).toBe(1)
   expect((await cards.nth(1).boundingBox())!.x).toBeGreaterThan((await cards.nth(0).boundingBox())!.x)
-  await page.getByText('How the recommendation model was evaluated').click()
-  await expect(page.getByText(/simulated preferences, not customer outcomes/i)).toBeVisible()
+  await expect(page.getByText('How the recommendation model was evaluated')).toHaveCount(0)
   await page.setViewportSize({ width: 320, height: 720 })
   expect((await cards.nth(1).boundingBox())!.y).toBeGreaterThan((await cards.nth(0).boundingBox())!.y)
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)

@@ -74,20 +74,14 @@ export function Shop() {
     <div className="stack">
       <div className="between">
         <small>
-          {v.ml ? 'Synthetic ML ranking + fit checks' : 'Rules ranking'} · Illustrative photos, prices,
-          sellers and stock. Verify dimensions on site.
+          Photos, prices and availability are illustrative. Check measurements before ordering.
         </small>
         <button className="link" onClick={() => go('shopping')}>
           Shopping list <ArrowRight size={16} />
         </button>
       </div>
       <div className="filters">
-        <input
-          aria-label="Search products"
-          placeholder="Search by name or finish"
-          value={search}
-          onChange={(e) => find(e.target.value)}
-        />
+        <input aria-label="Search products" value={search} onChange={(e) => find(e.target.value)} />
         <select value={filter} aria-label="Category" onChange={(e) => category(e.target.value)}>
           {[
             'All categories',
@@ -98,14 +92,16 @@ export function Shop() {
             <option key={x}>{x}</option>
           ))}
         </select>
-        <input
-          aria-label="Maximum price"
-          type="number"
-          min="0"
-          placeholder="Max PKR"
-          value={limit}
-          onChange={(e) => budget(e.target.value)}
-        />
+        <label>
+          Maximum price (PKR)
+          <input
+            aria-label="Maximum price"
+            type="number"
+            min="0"
+            value={limit}
+            onChange={(e) => budget(e.target.value)}
+          />
+        </label>
         <select aria-label="Sort" onChange={(e) => order(e.target.value)}>
           {['Recommended', 'Price ↑', 'Price ↓'].map((x) => (
             <option key={x}>{x}</option>
