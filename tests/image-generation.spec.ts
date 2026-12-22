@@ -81,3 +81,36 @@ test('A signed-in customer adds one photo and edits without filling out a room f
   expect(body).toContain('name="consent"')
   expect(body).not.toContain('name="samplePhoto"')
 })
+
+test('recommendations follow the current goal, furniture selection and edit mode', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  const make = (id: string, name: string, category: string, rooms = ['Living room']) => ({
+    id,
+    name,
+    category,
+    rooms,
+    styles: ['Contemporary'],
+    material: 'Wood',
+    price: 1,
+  })
+  const sofa = make('sofa', 'Linen sofa', 'Sofa')
+  const cabinet = make('cabinet', 'Oak cabinet', 'Storage')
+  const wrongRoom = make('bath', 'Bath cabinet', 'Storage', ['Bathroom'])
+  const console = make('console', 'Reed console', 'TV unit')
+  await page.route('**/api/image-studio', (route) =>
+    route.fulfill({
+      json: { ...fixture(false), products: [sofa, wrongRoom, cabinet, console] },
+    })
+  )
+  await page.goto('/image-generation')
+  const recommendations = page.getByRole('region', { name: 'Recommended for your task' })
+  await expect(recommendations.getByRole('button', { name: 'Add Linen sofa' })).toBeVisible()
+  await recommendations.getByLabel('What are you working on?').selectOption('storage')
+  await expect(recommendations.getByRole('button', { name: 'Add Oak cabinet' })).toBeVisible()
+  await recommendations.getByRole('button', { name: 'Add Oak cabinet' }).click()
+  await expect(page.getByRole('checkbox', { name: /Oak cabinet/ })).toBeChecked()
+  await expect(recommendations.getByRole('button', { name: 'Add Reed console' })).toBeVisible()
+  await page.getByRole('button', { name: 'Use sample photo' }).click()
+  await expect(recommendations).toContainText('Keep the room layout')
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
+})

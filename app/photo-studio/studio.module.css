@@ -78,3 +78,20 @@
 .inputBar small {
   width: 100%;
 }
+.recommendations {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #9f998c80;
+  border-radius: 0.55rem;
+  background: #f7f0e3;
+}
+.recommendations h2,
+.recommendations p {
+  margin: 0;
+}
+.recommendations select {
+  justify-self: start;
+  max-width: 100%;
+}

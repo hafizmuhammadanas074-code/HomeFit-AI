@@ -51,17 +51,22 @@ export function productImagePrompt(room: ImageRoom, editing: boolean) {
 }
 
 export const maxStudioProducts = 12
-export type StudioProduct = Pick<Product, 'id' | 'name' | 'category' | 'material' | 'price'>
+export type StudioProduct = Pick<
+  Product,
+  'id' | 'name' | 'category' | 'material' | 'price' | 'styles'
+> & { rooms: string[] }
 
 export function studioProducts(products: Product[]): StudioProduct[] {
   return products
     .filter((product) => product.stock)
-    .map(({ id, name, category, material, price }) => ({
+    .map(({ id, name, category, material, price, rooms, styles }) => ({
       id,
       name,
       category,
       material,
       price,
+      rooms,
+      styles,
     }))
 }
 

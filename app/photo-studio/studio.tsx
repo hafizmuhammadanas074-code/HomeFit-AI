@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useId, useRef, useState } from 'react'
 import { AITrial } from '@/components/AITrial'
+import { photoRecommendation, roomGoals, type RoomGoal } from '@/lib/task-recommendations'
 import common from '../compare-plans/comparison.module.css'
 import styles from './studio.module.css'
 const photo = '/lounge.webp'
@@ -53,6 +54,7 @@ function summarize(image: HTMLImageElement) {
   }
 }
 export function PhotoStudio() {
+  const [goal, setGoal] = useState<RoomGoal>('brighten')
   const [split, setSplit] = useState(50)
   const [source, setSource] = useState(photo)
   const [uploadError, setUploadError] = useState('')
@@ -197,6 +199,29 @@ export function PhotoStudio() {
           </div>
         </section>
       </div>
+      <section className={styles.recommendations} aria-labelledby="photo-recommendation">
+        <h2 id="photo-recommendation">Recommended for your task</h2>
+        <label htmlFor={note + '-task'}>What are you working on?</label>
+        <select id={note + '-task'} value={goal} onChange={(e) => setGoal(e.target.value as RoomGoal)}>
+          {Object.entries(roomGoals).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <p aria-live="polite">
+          {analysis
+            ? photoRecommendation(goal, analysis)
+            : failed
+              ? 'Choose a different photo for recommendations based on its colours.'
+              : 'Reading the photo for recommendations…'}
+        </p>
+        {analysis && (
+          <a className="link" href="/image-generation">
+            Try these ideas in Image Generation
+          </a>
+        )}
+      </section>
       <section className={styles.gemini} aria-labelledby="gemini-heading">
         <h2 id="gemini-heading">Sample room observations</h2>
         <p>

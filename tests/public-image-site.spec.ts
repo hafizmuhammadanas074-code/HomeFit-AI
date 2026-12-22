@@ -6,6 +6,8 @@ const sofa = {
   category: 'Sofa',
   material: 'Linen',
   price: 10000,
+  rooms: ['Living room'],
+  styles: ['Contemporary'],
 }
 const table = {
   id: '10000000-0000-4000-8000-000000000002',
@@ -13,6 +15,8 @@ const table = {
   category: 'Table',
   material: 'Oak',
   price: 3000,
+  rooms: ['Living room'],
+  styles: ['Contemporary'],
 }
 
 test('Public studio has no demo accounts and puts the free image tools first', async ({ page }) => {

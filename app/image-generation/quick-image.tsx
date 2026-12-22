@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Sparkles } from 'lucide-react'
 import type { ImageRoom, StudioProduct } from '@/lib/image-studio-plan'
+import { nextFurniture, roomGoals, type RoomGoal } from '@/lib/task-recommendations'
 import style from './quick-image.module.css'
 import { CompareResult } from './compare-result'
 
@@ -20,6 +21,7 @@ const signIn = '/?sign=in&target=image-generation'
 
 export function QuickImage() {
   const [state, setState] = useState<Status>()
+  const [goal, setGoal] = useState<RoomGoal>('furnish')
   const [room, setRoom] = useState('')
   const [chosen, setChosen] = useState<string[]>([])
   const [search, setSearch] = useState('')
@@ -39,6 +41,7 @@ export function QuickImage() {
     [p.name, p.category, p.material].some((s) => s.toLowerCase().includes(search.trim().toLowerCase()))
   )
   const chosenProducts = catalogue.filter((p) => chosen.includes(p.id))
+  const recommendation = active && nextFurniture(goal, active, catalogue, chosenProducts)
   const included = chosenProducts.length
     ? chosenProducts.map((p) => ({ name: p.name, qty: 1 }))
     : (active?.products ?? [])
@@ -148,6 +151,50 @@ export function QuickImage() {
             </select>
           </label>
         ) : null}
+        {active && (
+          <section className={style.recommendations} aria-labelledby="image-recommendation">
+            <h3 id="image-recommendation">Recommended for your task</h3>
+            <label>
+              What are you working on?
+              <select value={goal} onChange={(e) => setGoal(e.target.value as RoomGoal)}>
+                {Object.entries(roomGoals).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div aria-live="polite">
+              <p>
+                {editing
+                  ? 'Keep the room layout and preview changes to a few pieces at a time.'
+                  : 'Start with a few key pieces, then generate a room concept to see them together.'}
+              </p>
+              {recommendation && chosen.length < 12 && (
+                <p>
+                  <strong>{recommendation.product.name}.</strong> {recommendation.reason}
+                </p>
+              )}
+              {!recommendation && chosen.length > 0 && (
+                <p>Review your selections before creating the image.</p>
+              )}
+            </div>
+            {recommendation && chosen.length < 12 && (
+              <button
+                type="button"
+                className="choice"
+                disabled={busy}
+                onClick={() => setChosen((list) => [...list, recommendation.product.id].slice(0, 12))}
+              >
+                Add {recommendation.product.name}
+              </button>
+            )}
+            <small>
+              Suggestions use the {active.id === 'sample' ? 'sample living room' : 'selected room plan'},
+              not the contents of a photo.
+            </small>
+          </section>
+        )}
         {catalogue.length > 0 && (
           <details id="products" open className={style.catalogue}>
             <summary>

@@ -21,3 +21,23 @@ test('Photo Studio measures the sample and supports keyboard preview without usi
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
   expect(calls).toBe(0)
 })
+
+test('photo recommendations respond to the selected task and the uploaded pixels', async ({ page }) => {
+  await page.goto('/photo-studio')
+  const recommendations = page.getByRole('region', { name: 'Recommended for your task' })
+  await recommendations.getByLabel('What are you working on?').selectOption('storage')
+  await expect(recommendations).toContainText('Measure the available width and depth')
+  await recommendations.getByLabel('What are you working on?').selectOption('brighten')
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 8
+    canvas.getContext('2d')!.fillRect(0, 0, 8, 8)
+    return canvas.toDataURL().split(',')[1]
+  })
+  await page.getByLabel('Choose a photo (optional)').setInputFiles({
+    name: 'dark.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(image, 'base64'),
+  })
+  await expect(recommendations).toContainText('This photo has a lot of dark tones')
+})
