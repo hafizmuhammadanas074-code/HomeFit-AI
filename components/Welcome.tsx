@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { Brand, Modal, RoomArt, Swatches, Field, dataOf, send, problem } from './ui'
 import { pkr } from '@/lib/types'
+import { AITrial } from './AITrial'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -305,6 +306,7 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
             </p>
           </div>
         </div>
+        {hosted && <AITrial signIn={() => open('signin')} />}
         <section id="ideas" className="bound gallery">
           <div className="between">
             <h2>Explore by room</h2>

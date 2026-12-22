@@ -98,7 +98,20 @@ export function Photos({ record }: { record: string }) {
                   <div className="notice">
                     <p>
                       Send this photo to {provider} to suggest visible room features. Avoid photos with
-                      faces or personal details.
+                      faces or personal details.{' '}
+                      {provider === 'Google Gemini' && (
+                        <>
+                          Google may use inputs to improve its products on the free tier.{' '}
+                          <a
+                            href="https://aistudio.google.com/docs/terms#unpaid-services"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Google’s data-use terms
+                          </a>
+                          .
+                        </>
+                      )}
                     </p>
                     <button
                       className="btn small"

@@ -140,3 +140,18 @@ GitHub holds the application source and reviewed migrations. Vercel deploys the 
 - The planner applies footprint and area checks without a surveyed floor plan. Verify doors, clearances, quantities, services and all estimates on site. Illustrative prices and stock are not vendor commitments.
 - The interface polls while visible and offers manual refresh. If an update conflicts, refresh before retrying. A new browser profile starts a fresh demo. Hosted errors often indicate a missing matching digest, a missing schema or an unconfigured environment.
 - The demo only simulates payments and does not send photos to external providers. There is no payment gateway, WhatsApp or SMS. For wider use add distributed rate limits, pagination, stronger file lifecycle management and live-provider integration tests.
+
+### Metered sample room tools
+The homepage trial accepts no uploads or custom prompts. Gemini receives only the bundled
+sample room photo and a generic room type. Trial requests atomically reserve allowances in
+Supabase before a provider call; a provider attempt consumes its slot even if the provider fails.
+The profile displays live daily allowances for customer accounts. A protected browser identifier,
+a pseudonymous network limit, and a shared daily limit control guest use. Shared networks can
+run out of guest tries; customers may sign in for their own allowance.
+
+Cloudflare Workers AI text-to-image is optional and **disabled by default**. After verifying a
+Workers Free account has access to FLUX.1 Schnell, set server-only `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_WORKERS_AI_TOKEN` (Workers AI run permission), then set
+`HOMEFIT_FREE_IMAGE_TRIAL=1` and redeploy. Keep the Cloudflare account on Workers Free to avoid
+overage charges, do not set these variables in a browser, and do not reuse the paid OpenAI
+photo-edit configuration for the guest trial. The optional OpenAI photo-edit feature is separate.

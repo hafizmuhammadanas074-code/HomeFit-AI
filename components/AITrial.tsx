@@ -1,0 +1,223 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { Sparkles } from 'lucide-react'
+
+type Feature = 'recognition' | 'generation'
+type Count = boolean | { remaining: number; dailyLimit: number }
+type Status = {
+  enabled: Record<Feature, boolean>
+  signedIn: boolean
+  quota?: Record<Feature, Count>
+}
+const features = ['recognition', 'generation'] as const
+const names = { recognition: 'Photo analysis', generation: 'Image generation' }
+
+export function AITrial({ profile = false, signIn }: { profile?: boolean; signIn?: () => void }) {
+  const [open, setOpen] = useState(profile)
+  const [status, setStatus] = useState<Status>()
+  const [busy, setBusy] = useState<Feature>()
+  const [message, setMessage] = useState('')
+  const [observations, setObservations] = useState('')
+  const [image, setImage] = useState('')
+  const currentImage = useRef('')
+  const inflight = useRef(false)
+
+  async function refresh(signal?: AbortSignal) {
+    const res = await fetch('/api/ai-trial', { cache: 'no-store', signal })
+    if (!res.ok) throw Error()
+    setStatus(await res.json())
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const controller = new AbortController()
+    void refresh(controller.signal).catch(() => {
+      if (!controller.signal.aborted) setMessage('Usage could not be loaded. Please try again.')
+    })
+    return () => controller.abort()
+  }, [open])
+
+  useEffect(
+    () => () => {
+      if (currentImage.current) URL.revokeObjectURL(currentImage.current)
+    },
+    []
+  )
+
+  async function run(feature: Feature) {
+    if (inflight.current) return
+    inflight.current = true
+    setBusy(feature)
+    setMessage('')
+    try {
+      const res = await fetch('/api/ai-trial', {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'x-homefit': '1' },
+        body: JSON.stringify({ feature, consent: true }),
+      })
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        throw Error(typeof body?.error === 'string' ? body.error : 'The trial could not be completed.')
+      }
+      if (feature === 'recognition') {
+        const body = await res.json()
+        setObservations(body.observations)
+      } else {
+        if (currentImage.current) URL.revokeObjectURL(currentImage.current)
+        currentImage.current = URL.createObjectURL(await res.blob())
+        setImage(currentImage.current)
+      }
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'The trial could not be completed.')
+    } finally {
+      await refresh().catch(() => {})
+      setBusy(undefined)
+      inflight.current = false
+    }
+  }
+
+  const summary = (feature: Feature) => {
+    if (!status?.enabled[feature]) return 'Not available yet'
+    const quota = status.quota?.[feature]
+    if (typeof quota === 'boolean') return quota ? '1 guest try available' : 'No guest tries available'
+    if (quota) return `${quota.remaining} of ${quota.dailyLimit} left today`
+    return 'Usage unavailable'
+  }
+
+  return (
+    <section
+      id={profile ? undefined : 'ai-trial'}
+      className={profile ? 'panel stack' : 'bound panel stack hf-ai-trial'}
+    >
+      <div className="kicker">
+        <Sparkles size={16} /> {profile ? 'AI usage' : 'No account needed'}
+      </div>
+      <h3>{profile ? 'Your AI allowances' : 'Try HomeFit’s room tools'}</h3>
+      {!open ? (
+        <>
+          <p>See what photo analysis notices in a sample room. Sign in for more tries.</p>
+          <button type="button" className="btn small" onClick={() => setOpen(true)}>
+            Open free trial
+          </button>
+        </>
+      ) : (
+        <>
+          {!status && !message && <p role="status">Loading availability…</p>}
+          {status && (
+            <>
+              <ul className="hf-ai-usage">
+                {features.map((feature) => (
+                  <li key={feature}>
+                    <span>{names[feature]}</span>
+                    <strong>{summary(feature)}</strong>
+                  </li>
+                ))}
+              </ul>
+              {status.signedIn ? (
+                <p>Daily allowances reset at midnight UTC and are subject to shared capacity.</p>
+              ) : (
+                <p>
+                  Guest limits use this browser and a protected network identifier. Refreshing won’t
+                  reset them.
+                </p>
+              )}
+              {!profile && (
+                <div className="hf-ai-actions">
+                  {status.enabled.recognition && (
+                    <div className="stack">
+                      <img
+                        src="/lounge.webp"
+                        alt="Sample living room used for the analysis trial"
+                        width={360}
+                        height={220}
+                        loading="lazy"
+                      />
+                      <p>
+                        Only this sample is sent to Gemini. No personal photo or account details are
+                        sent.
+                      </p>
+                      <button
+                        type="button"
+                        className="btn small"
+                        disabled={!!busy || !hasQuota(status.quota?.recognition)}
+                        onClick={() => void run('recognition')}
+                      >
+                        {busy === 'recognition' ? 'Analysing…' : 'Send sample to Gemini'}
+                      </button>
+                    </div>
+                  )}
+                  {status.enabled.generation && (
+                    <div className="stack">
+                      <p>
+                        Generate a new living-room concept from a predefined description. No personal
+                        data is sent.
+                      </p>
+                      <button
+                        type="button"
+                        className="btn small"
+                        disabled={!!busy || !hasQuota(status.quota?.generation)}
+                        onClick={() => void run('generation')}
+                      >
+                        {busy === 'generation' ? 'Generating…' : 'Generate a sample room'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+              {profile ? (
+                <a className="link" href="/#ai-trial">
+                  Open room tools
+                </a>
+              ) : (
+                !status.signedIn &&
+                signIn && (
+                  <button type="button" className="link" onClick={signIn}>
+                    Sign in for more tries
+                  </button>
+                )
+              )}
+            </>
+          )}
+          {message && (
+            <div className="notice" role="status">
+              <p>{message}</p>
+              {!status && (
+                <button
+                  className="link"
+                  type="button"
+                  onClick={() => {
+                    setMessage('')
+                    void refresh().catch(() =>
+                      setMessage('Usage could not be loaded. Please try again.')
+                    )
+                  }}
+                >
+                  Check availability again
+                </button>
+              )}
+            </div>
+          )}
+          {observations && (
+            <p className="notice" role="status">
+              <strong>Gemini observations:</strong> {observations}
+            </p>
+          )}
+          {image && (
+            <div className="stack">
+              <img src={image} alt="Generated sample living-room concept" />
+              <a className="link" href={image} download="homefit-sample.webp">
+                Download concept
+              </a>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+function hasQuota(quota?: Count) {
+  return typeof quota === 'boolean' ? quota : !!quota && quota.remaining > 0
+}
