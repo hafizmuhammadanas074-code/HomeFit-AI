@@ -1,0 +1,132 @@
+.page {
+  width: min(1100px, calc(100% - 2rem));
+  margin: auto;
+  padding: 1.25rem 0 4rem;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.hero {
+  margin: clamp(2rem, 7vw, 5rem) 0 1.8rem;
+  max-width: 48rem;
+}
+.hero h1 {
+  margin: 0.65rem 0;
+  line-height: 1.02;
+  font-size: clamp(2.5rem, 7vw, 5.35rem);
+}
+.hero p {
+  max-width: 39rem;
+}
+.grid {
+  display: grid;
+  gap: 1.4rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.card {
+  overflow: hidden;
+  border: 1px solid rgba(70, 65, 49, 0.24);
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 0.9rem;
+}
+.photo {
+  position: relative;
+}
+.photo > div {
+  aspect-ratio: 2 / 1;
+  min-height: 0;
+  width: 100%;
+  border-radius: 0;
+}
+.photo small {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  background: #f8f5ee;
+  color: #252522;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.3rem;
+}
+.details {
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.details h2 {
+  margin: 0 0 0.9rem;
+  font-size: clamp(1.7rem, 3vw, 2.45rem);
+}
+.details h3 {
+  margin: 1.25rem 0 0.4rem;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.facts div,
+.pieces li {
+  padding: 0.65rem;
+  background: rgba(120, 98, 56, 0.08);
+  border-radius: 0.4rem;
+}
+.facts dt,
+.pieces small {
+  font-size: 0.82rem;
+}
+.facts dd {
+  margin: 0.2rem 0 0;
+  font-weight: 650;
+}
+.palette {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  align-items: center;
+}
+.reasons {
+  padding-inline-start: 1.2rem;
+}
+.reasons li + li {
+  margin-top: 0.25rem;
+}
+.pieces {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+  overflow-wrap: anywhere;
+}
+.pieces li div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.35rem 0.7rem;
+  flex-wrap: wrap;
+}
+.pieces li p {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+.model {
+  border-top: 1px solid rgba(70, 65, 49, 0.24);
+  border-bottom: 1px solid rgba(70, 65, 49, 0.24);
+  padding: 1rem 0;
+  margin: 1.4rem 0;
+}
+.model summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.disclaimer {
+  margin: 1.1rem 0;
+  font-size: 0.9rem;
+}
+@media (max-width: 740px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -341,9 +341,14 @@ export default function Welcome({ hosted }: { hosted: boolean }) {
                 </article>
               ))}
             </div>
-            <button className="btn" onClick={() => open('demo')}>
-              Explore a sample project <ArrowRight size={18} />
-            </button>
+            <div className="hf-comparison-links">
+              <button className="btn" onClick={() => open('demo')}>
+                Explore a sample project <ArrowRight size={18} />
+              </button>
+              <a className="link" href="/compare-plans">
+                Compare two example plans <ArrowRight size={18} />
+              </a>
+            </div>
           </div>
         </section>
       </main>
