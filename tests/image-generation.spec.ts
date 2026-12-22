@@ -114,3 +114,12 @@ test('recommendations follow the current goal, furniture selection and edit mode
   await expect(recommendations).toContainText('Keep the room layout')
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
 })
+
+test('shows the daily image allowance before a visitor submits', async ({ page }) => {
+  await page.route('**/api/image-studio', (route) =>
+    route.fulfill({ json: { ...fixture(false), remaining: 10, dailyLimit: 10 } })
+  )
+  await page.goto('/image-generation')
+  await expect(page.getByRole('status')).toContainText('10 free image tries left today.')
+  await expect(page.getByRole('button', { name: 'Generate room image' })).toBeEnabled()
+})

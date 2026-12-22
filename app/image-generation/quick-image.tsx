@@ -12,6 +12,7 @@ type Status = {
   ready: boolean
   member: boolean
   remaining: number
+  dailyLimit?: number
   limitReason?: string | null
   rooms: ImageRoom[]
   sample: ImageRoom
@@ -319,16 +320,21 @@ export function QuickImage() {
           {busy ? 'Creating image…' : editing ? 'Edit photo' : 'Generate room image'}
         </button>
         {busy && <p role="status">Creating your image. This can take a moment.</p>}
+        {state?.ready && !!state.remaining && !!state.dailyLimit && !busy && (
+          <p className={style.note} role="status">
+            {state.remaining} {state.remaining === 1 ? 'free image try' : 'free image tries'} left today.
+          </p>
+        )}
         {state && (!state.ready || !state.remaining) && !busy && (
           <p role="status">
             {!state.ready
               ? 'Image Generation is temporarily unavailable.'
-              : state.member
+              : state.member && state.limitReason !== 'site'
                 ? 'No image tries are left today.'
                 : imageLimitMessage(state.limitReason)}
           </p>
         )}
-        {state && !state.member && !state.remaining && state.ready && (
+        {state && !state.member && !state.remaining && state.ready && state.limitReason !== 'site' && (
           <p>
             <a href={signIn} className="link">
               Sign in for free daily tries

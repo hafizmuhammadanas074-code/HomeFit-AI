@@ -1,6 +1,6 @@
 export function imageLimitMessage(reason?: string | null) {
   if (reason === 'personal')
-    return 'This browser has already used its free visitor image. Sign in for free daily tries.'
+    return 'This browser has used today’s free images. Sign in for more free tries or try again tomorrow.'
   if (reason === 'network')
     return 'This network has reached today’s visitor limit. Sign in for free daily tries or try again tomorrow.'
   if (reason === 'guest_pool')

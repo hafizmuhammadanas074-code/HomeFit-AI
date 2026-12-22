@@ -114,6 +114,30 @@ test('database enforces one guest reservation per browser, a shared network cap,
     )
     await as(other)
     assert.equal((await trial('recognition', true)).reserved, false)
+    await db.exec('reset role;')
+    await db.exec(
+      readFileSync('supabase/migrations/20261222052400_homefit_free_image_capacity.sql', 'utf8')
+    )
+    await as(null)
+    assert.equal((await trial('generation', false, 1, 10)).remaining, 9)
+    for (let i = 0; i < 9; i++) assert.equal((await trial('generation', true, 1, 10)).reserved, true)
+    assert.equal((await trial('generation', true, 1, 11)).limitReason, 'personal')
+    for (let browser = 2; browser <= 4; browser++)
+      for (let i = 0; i < 10; i++)
+        assert.equal((await trial('generation', true, browser, 10)).reserved, true)
+    assert.equal((await trial('generation', true, 5, 10)).limitReason, 'network')
+    assert.equal((await trial('generation', false, 5, 11)).remaining, 10)
+    assert.equal((await trial('chat', false, 3, 11)).remaining, 4)
+    await db.exec(
+      "reset role; update hf_private.ai_trial_usage set used=139 where feature='generation' and scope in ('all','guests');"
+    )
+    await as(null)
+    assert.equal((await trial('generation', true, 5, 11)).reserved, true)
+    assert.equal((await trial('generation', true, 5, 11)).limitReason, 'guest_pool')
+    await as(owner)
+    assert.equal((await trial('generation', false)).dailyLimit, 25)
+    for (let i = 0; i < 10; i++) assert.equal((await trial('generation', true)).reserved, true)
+    assert.equal((await trial('generation', true)).limitReason, 'site')
   } finally {
     await db.close()
   }

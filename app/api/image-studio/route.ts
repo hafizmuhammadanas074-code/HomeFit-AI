@@ -15,7 +15,7 @@ import {
 import { imageLimitMessage } from '@/lib/image-limit-message'
 import { products } from '@/lib/catalog'
 import { cleanImage } from '@/lib/photos'
-import { guestAllowance, readMemberTrial, reserveMemberTrial } from '@/lib/guest-quota'
+import { guestAllowance, memberAllowance } from '@/lib/guest-quota'
 import { checkRequest, failure, hosted, session } from '@/lib/server'
 import { Problem, requireThat, uuid } from '@/lib/types'
 
@@ -69,15 +69,16 @@ export async function GET(req: Request) {
       )
     const c = await customer()
     const allowance = c
-      ? (await readMemberTrial(c.client)).generation
+      ? await memberAllowance(c.client, 'generation')
       : await guestAllowance(req, 'generation')
-    const limitReason = 'limitReason' in allowance ? allowance.limitReason : null
+    const { limitReason, dailyLimit } = allowance
     return Response.json(
       {
         ready: true,
         member: !!c,
         remaining: allowance.remaining,
         limitReason,
+        dailyLimit,
         rooms: c?.rooms ?? [],
         sample: sampleImageRoom,
         products: c?.products ?? publicProducts,
@@ -129,9 +130,12 @@ export async function POST(req: Request) {
           : null
     requireThat(!req.signal.aborted, 'Request canceled.', 400)
     if (c) {
+      const reservation = await memberAllowance(c.client, 'generation', true)
       requireThat(
-        await reserveMemberTrial(c.client, 'generation'),
-        'No image tries are left today.',
+        reservation.reserved,
+        reservation.limitReason === 'site'
+          ? imageLimitMessage('site')
+          : 'No image tries are left today.',
         429
       )
     } else {

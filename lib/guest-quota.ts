@@ -113,6 +113,14 @@ export async function readMemberTrial(
   }
 }
 
+export async function memberAllowance(
+  client: Pick<SupabaseClient, 'rpc'>,
+  feature: GuestFeature,
+  reserve = false
+) {
+  return trial(client, feature, reserve)
+}
+
 export async function reserveMemberTrial(
   client: Pick<SupabaseClient, 'rpc'>,
   feature: GuestFeature
