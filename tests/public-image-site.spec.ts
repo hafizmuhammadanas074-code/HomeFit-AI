@@ -80,3 +80,28 @@ test('Public studio analyses a visitor photo locally without sending it to Gemin
   await expect(page.getByRole('list', { name: 'Measured palette' }).getByRole('listitem')).toHaveCount(5)
   expect(posts).toBe(0)
 })
+
+test('Public studio exposes a simple Project Workspace and a free renovation estimate', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Project Workspace', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Plan a room from first idea to finished job.' })
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Start a room plan' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open my workspace' })).toBeVisible()
+  await page.getByRole('link', { name: 'Estimate a job without signing in' }).click()
+  await expect(page).toHaveURL(/renovation$/)
+  await page
+    .getByRole('combobox', { name: 'Trade', exact: true })
+    .selectOption({ label: 'Painter · PKR 2,300 / day' })
+  await page.getByLabel('Fewest days').fill('2')
+  await page.getByLabel('Most days').fill('3')
+  await page.getByRole('button', { name: 'Calculate estimate' }).click()
+  await expect(page.getByRole('heading', { name: 'Estimated budget' })).toBeVisible()
+  await expect(page.getByText('PKR 4,600 to PKR 6,900', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText(/2–3 workdays if run in sequence/)).toBeVisible()
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390)
+})

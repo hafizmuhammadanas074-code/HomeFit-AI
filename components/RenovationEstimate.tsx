@@ -1,18 +1,57 @@
 'use client'
 import { useRef, useState, type FormEvent } from 'react'
 import { calculateRenovationEstimate, estimateLimits } from '@/lib/renovation-estimate'
-import { pkr } from '@/lib/types'
+import { getPlan, pkr, type Service } from '@/lib/types'
 import { useSpace } from './context'
 
 const range = (a: number, b: number) => (a === b ? pkr(a) : pkr(a) + ' to ' + pkr(b))
 export function RenovationEstimate() {
   const {
-    v: {
-      db: { services },
-    },
+    v: { db },
     room,
     go,
   } = useSpace()
+  const plan = room ? getPlan(db, room) : undefined
+  return (
+    <div className="stack">
+      {plan && (
+        <section className="panel stack">
+          <h2>{plan.tier} plan estimate</h2>
+          <p>
+            {pkr(plan.cost.materials)} materials · {pkr(plan.cost.labour)} labour ·{' '}
+            {pkr(plan.cost.total)} total including products and allowances.
+          </p>
+          <p>
+            Staged work: {plan.tasks.reduce((days, task) => days + task.days, 0)} workdays if done in
+            sequence. Confirm materials and dates with a contractor.
+          </p>
+          <button type="button" className="link" onClick={() => go('studio', room?.id)}>
+            Open plan and work steps
+          </button>
+        </section>
+      )}
+      <EstimateCalculator
+        services={db.services}
+        onQuote={() => {
+          if (!room) return go('new')
+          sessionStorage.setItem('quoteMode', 'Service')
+          go('request', room.id)
+        }}
+        quoteLabel={room ? 'Open quote request' : 'Add a room to request a quote'}
+      />
+    </div>
+  )
+}
+
+export function EstimateCalculator({
+  services,
+  onQuote,
+  quoteLabel,
+}: {
+  services: Service[]
+  onQuote?: () => void
+  quoteLabel?: string
+}) {
   const next = useRef(1)
   const [rows, setRows] = useState([0])
   const [result, setResult] = useState<ReturnType<typeof calculateRenovationEstimate>>()
@@ -192,16 +231,19 @@ export function RenovationEstimate() {
               For planning only, not a quote. Based on catalogue day rates and your inputs; excludes
               delivery, taxes and site-specific charges.
             </p>
-            <button
-              className="btn ghost"
-              onClick={() => {
-                if (!room) return go('new')
-                sessionStorage.setItem('quoteMode', 'Service')
-                go('request', room.id)
-              }}
-            >
-              {room ? 'Open quote request' : 'Add a room to request a quote'}
-            </button>
+            <p>
+              Estimated trade time: {result.lines.reduce((n, x) => n + x.lowDays, 0)}–
+              {result.lines.reduce((n, x) => n + x.highDays, 0)} workdays if run in sequence.
+            </p>
+            {onQuote ? (
+              <button className="btn ghost" type="button" onClick={onQuote}>
+                {quoteLabel}
+              </button>
+            ) : (
+              <a className="btn ghost" href="/workspace?open=1&start=1">
+                Start a project to request a quote
+              </a>
+            )}
           </>
         )}
       </div>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Sparkles } from 'lucide-react'
 import type { ImageRoom, StudioProduct } from '@/lib/image-studio-plan'
 import style from './quick-image.module.css'
+import { CompareResult } from './compare-result'
 
 type Status = {
   ready: boolean
@@ -328,6 +329,10 @@ export function QuickImage() {
             </figure>
             <a className="link" href={result.url} download="homefit-room.webp">
               Download image
+            </a>
+            {result.edited && <CompareResult original={result.original} edited={result.url} />}
+            <a className="link" href="/workspace">
+              Plan this room in Project Workspace
             </a>
           </div>
         ) : editing ? (

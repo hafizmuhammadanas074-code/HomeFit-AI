@@ -127,6 +127,7 @@ export default function Welcome({
       setMode(hosted ? 'signin' : 'demo')
       const target = new URLSearchParams(location.search).get('target')
       if (target === 'studio') setLaunchStudio(true)
+      if (target === 'new-project') setStart(true)
       if (target === 'image-generation') setReturnToImages(true)
     }
   }, [hosted, demoAllowed])

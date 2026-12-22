@@ -31,7 +31,7 @@ export function calculateRenovationEstimate(
     ) {
       throw new Error('Enter whole workdays, with the larger number second.')
     }
-    return { service, low: service.rate * lowDays, high: service.rate * highDays }
+    return { service, lowDays, highDays, low: service.rate * lowDays, high: service.rate * highDays }
   })
   const labourLow = lines.reduce((n, line) => n + line.low, 0)
   const labourHigh = lines.reduce((n, line) => n + line.high, 0)

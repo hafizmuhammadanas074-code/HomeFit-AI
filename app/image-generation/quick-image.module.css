@@ -126,3 +126,45 @@
   font-size: 0.78rem;
   padding: 0.25rem 0.5rem;
 }
+
+.compareBox {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.compareFrame {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: #d3cfc4;
+  border-radius: 0.5rem;
+  margin: 0.5rem 0;
+}
+.compareFrame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+.compareLayer {
+  z-index: 1;
+}
+.compareFrame span {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  width: 3px;
+  transform: translateX(-50%);
+  background: white;
+  box-shadow: 0 0 4px #292520;
+}
+.compareBox label {
+  display: block;
+}
+.compareBox input {
+  display: block;
+  width: 100%;
+  accent-color: #75634e;
+}

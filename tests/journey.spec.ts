@@ -50,6 +50,8 @@ test('Three roles, saved project, revisions, shopping, quotes, progress and demo
   await p.goto('/desk/admin')
   await expect(p).toHaveURL(/desk\/customer/)
   await button('New project').click()
+  await p.getByText('More project details', { exact: true }).click()
+  await p.getByText('More room options', { exact: true }).click()
   for (const [name, value] of Object.entries({
     name: 'Examiner home',
     total: '160000',

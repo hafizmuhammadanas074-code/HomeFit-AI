@@ -26,6 +26,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           <a className="link" href="/image-generation#products">
             Furniture
           </a>
+          <a className="link" href="/workspace">
+            Project Workspace
+          </a>
         </div>
       </nav>
       <header className={style.hero}>

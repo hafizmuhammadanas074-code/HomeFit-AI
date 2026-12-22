@@ -26,6 +26,7 @@ import {
 import { Field, ProductArt, Swatches } from './ui'
 import { Form, Photos, Upload, useSpace } from './context'
 import { RoomRedesign } from './RoomRedesign'
+import { DesignAdvice } from './DesignAdvice'
 export function RoomEditor({ add }: { add: boolean }) {
   const {
     room,
@@ -47,8 +48,8 @@ export function RoomEditor({ add }: { add: boolean }) {
       className="stack"
       onSave={async (d, form) => {
         const projectData = project?.id || {
-          name: d.name,
-          city: d.city,
+          name: String(d.name || '').trim() || d.type + ' project',
+          city: String(d.city || '').trim() || me.city || 'Not specified',
           budget: +d.total,
           property: d.property,
           scope: d.scope,
@@ -82,56 +83,49 @@ export function RoomEditor({ add }: { add: boolean }) {
         </div>
       ) : (
         <section className="panel stack">
-          <h3>About your home</h3>
-          <div className="split">
-            <Field label="Project name" name="name" placeholder="e.g. My Lahore apartment" required />
-            <Field
-              label="Property type"
-              name="property"
-              options={['Apartment', 'House', 'Portion', 'Studio', 'Other']}
-            />
-            <Field label="City or area" name="city" required def={me.city} />
-            <Field
-              label="Total budget (PKR)"
-              type="number"
-              min={1}
-              max={100000000}
-              name="total"
-              required
-            />
-            <Field
-              label="Scope"
-              name="scope"
-              options={[
-                'Furnishing',
-                'Decoration',
-                'Partial renovation',
-                'Full room renovation',
-                'Multiple rooms',
-              ]}
-            />
-            <Field
-              label="Target timeline"
-              name="timeline"
-              options={['Within two weeks', 'Next month', '1–3 months', '3–6 months', 'Flexible']}
-            />
-            <Field label="Urgency" name="urgency" options={['Flexible', 'Standard', 'Urgent']} />
-          </div>
+          <h3>Set your budget</h3>
+          <Field
+            label="Total budget (PKR)"
+            type="number"
+            min={1}
+            max={100000000}
+            name="total"
+            required
+          />
+          <details>
+            <summary>More project details</summary>
+            <div className="split">
+              <Field label="Project name" name="name" placeholder="e.g. My Lahore apartment" />
+              <Field
+                label="Property type"
+                name="property"
+                options={['Apartment', 'House', 'Portion', 'Studio', 'Other']}
+              />
+              <Field label="City or area" name="city" def={me.city} />
+              <Field
+                label="Scope"
+                name="scope"
+                options={[
+                  'Furnishing',
+                  'Decoration',
+                  'Partial renovation',
+                  'Full room renovation',
+                  'Multiple rooms',
+                ]}
+              />
+              <Field
+                label="Target timeline"
+                name="timeline"
+                options={['Flexible', 'Within two weeks', 'Next month', '1–3 months', '3–6 months']}
+              />
+              <Field label="Urgency" name="urgency" options={['Flexible', 'Standard', 'Urgent']} />
+            </div>
+          </details>
         </section>
       )}
       <section className="panel stack">
         <h3>Room details</h3>
-        <div className="split">
-          <Field label="Room type" name="type" options={roomTypes} def={idea.type} />
-          <Field
-            label="Room allocation (PKR)"
-            name="budget"
-            min={1}
-            type="number"
-            placeholder="Use remaining project budget"
-            max={100000000}
-          />
-        </div>
+        <Field label="Room type" name="type" options={roomTypes} def={idea.type} />
         <div className="measure">
           <label>
             Unit
@@ -153,34 +147,45 @@ export function RoomEditor({ add }: { add: boolean }) {
             />
           ))}
         </div>
-        <div className="split">
+        <details>
+          <summary>More room options</summary>
           <Field
-            label="Condition & existing features"
-            name="condition"
-            placeholder="Worn paint, large window"
+            label="Room allocation (PKR)"
+            name="budget"
+            min={1}
+            type="number"
+            placeholder="Use remaining project budget"
+            max={100000000}
           />
-          <Field label="Intended use" name="use" placeholder="Work, study or gathering" />
-          <Field label="Preferred style" name="style" options={styles} def={idea.style} />
-          <Field label="Colours" name="colours" placeholder="Sage green, soft cream" />
-          <Field
-            name="materials"
-            label="Materials & finishes"
-            placeholder="Oak, linen and matte brass"
-          />
-          <Field name="keep" label="Items to keep" placeholder="Existing desk" />
-          <Field name="remove" label="Items to remove or exclude" placeholder="TV unit" />
-        </div>
-        <div>
-          <b>Household needs</b>
-          <div className="row mt-3">
-            {needs.map((n) => (
-              <label className="choice" key={n}>
-                <input type="checkbox" name="needs" value={n} />
-                {n}
-              </label>
-            ))}
+          <div className="split">
+            <Field
+              label="Condition & existing features"
+              name="condition"
+              placeholder="Worn paint, large window"
+            />
+            <Field label="Intended use" name="use" placeholder="Work, study or gathering" />
+            <Field label="Preferred style" name="style" options={styles} def={idea.style} />
+            <Field label="Colours" name="colours" placeholder="Sage green, soft cream" />
+            <Field
+              name="materials"
+              label="Materials & finishes"
+              placeholder="Oak, linen and matte brass"
+            />
+            <Field name="keep" label="Items to keep" placeholder="Existing desk" />
+            <Field name="remove" label="Items to remove or exclude" placeholder="TV unit" />
           </div>
-        </div>
+          <div>
+            <b>Household needs</b>
+            <div className="row mt-3">
+              {needs.map((n) => (
+                <label className="choice" key={n}>
+                  <input type="checkbox" name="needs" value={n} />
+                  {n}
+                </label>
+              ))}
+            </div>
+          </div>
+        </details>
         <Field
           type="textarea"
           name="brief"
@@ -325,6 +330,9 @@ export function Studio() {
           </button>
         </div>
       </article>
+      {v.visionProvider === 'gemini' && (
+        <DesignAdvice key={r.id} room={r.id} onUseRevision={active ? setDraft : undefined} />
+      )}
       {active && (
         <>
           <div className="between">
